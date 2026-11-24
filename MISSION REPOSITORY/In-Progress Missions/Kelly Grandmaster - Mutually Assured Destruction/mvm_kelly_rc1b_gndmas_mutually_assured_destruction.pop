@@ -61,6 +61,8 @@ WaveSchedule
 
 	PrecacheModel "models/projectiles/fos_hologram_projectile_blu_l_spin.mdl"
 
+	PrecacheModel "models/props_mvm/indicator/indicator_circle.mdl"
+
 	// Precached Sounds //
 
 	PrecacheSound "music/mutuallyassureddestruction/abandoned_in_place.mp3"
@@ -170,7 +172,7 @@ WaveSchedule
 			"custom weapon fire sound" "MVM.GiantSoldierRocketShoot"
 			"projectile trail particle" "spell_fireball_small_red"
 			"explosion particle" "hightower_explosion"
-			"custom impact sound" "misc/doomsday_missile_explosion.wav"
+			"custom impact sound" "ambient/explosions/explode_4.wav"
 			"custom kill icon" "megaton"
 		}
 		"KingTankHoming"
@@ -264,6 +266,14 @@ WaveSchedule
             "explosion particle" "drg_cow_explosioncore_charged_blue"
 		}
 
+		"BombardmentWeapon"
+		{
+			OriginalItemName "TF_WEAPON_PIPEBOMBLAUNCHER"
+
+			"damage bonus" 3
+			"blast radius increased" 1.4
+		}
+
 		// Full Tank Attacks
 		"RockAttack"
 		{
@@ -319,6 +329,11 @@ WaveSchedule
 						PrecacheSound(`mvm/mvm_tele_activate.wav`)
 						PrecacheSound(`weapons/cow_mangler_explosion_charge_02.wav`)
 						PrecacheSound(`vehicles/crane/crane_creak1.wav`)
+						PrecacheSound(`mvm/mvm_deploy_giant.wav`)
+						PrecacheSound(`ui/rd_2base_alarm.wav`)
+						PrecacheSound(`misc/rd_finale_beep01.wav`)
+						PrecacheSound(`ambient/explosions/explode_1.wav`)
+						PrecacheSound(`ambient/explosions/explode_2.wav`)
 
                         Convars.SetValue(`tf_playergib`, 0)
 
@@ -327,6 +342,7 @@ WaveSchedule
 
 						EntFire(`tf_gamerules`, `$StopVO`, `music/mutuallyassureddestruction/abandoned_in_place.mp3`)
 
+						IncludeScript(`mvm_bombardment_script`)
 						IncludeScript(`tank_repair`)
 						IncludeScript(`tankhealthbars`)
 
@@ -493,8 +509,7 @@ WaveSchedule
 
 			trigger_multiple
 			{
-				"targetname" "UberTankDeployTrigger"
-				"filtername" "UberTankFilter"
+				"filtername" "TankMultiFilter"
 
 				"origin" "0 -2368 96"
 
@@ -504,11 +519,25 @@ WaveSchedule
 				"spawnflags" "64"
 
 				"OnStartTouch" "BenedictUberTankDeployRelay,Trigger,,0,-1"
+				"OnStartTouch" "BenedictGrandTankDeployRelay,Trigger,,0,-1"
+			}
+			filter_multi
+			{
+				"targetname" "TankMultiFilter"
+				"filtertype" "1"
+
+				"filter01" "UberTankFilter"
+				"filter02" "KingTankFilter"
 			}
 			filter_activator_name
 			{
 				"targetname" "UberTankFilter"
 				"filtername" "BenedictUberTank"
+			}
+			filter_activator_name
+			{
+				"targetname" "KingTankFilter"
+				"filtername" "BenedictGrandTank"
 			}
 
 			// FINAL WAVE SETUP //
@@ -2097,6 +2126,8 @@ WaveSchedule
 
 		CombatTankFinalBossPT
 		{
+			NoFixUp 1
+
 			// KING TANK CORE LOGIC //
 
 			// King Tank Attack Logic
@@ -2225,8 +2256,8 @@ WaveSchedule
 				"OnTrigger" "KingTankFlamethrowerRightLowerWeapon,$SetLocalAngles,2 15 0,0.2,-1"
 
 				// Railgun Setup
-				"OnTrigger" "KingTankRailgunLeft,SetPlaybackRate,0,0,-1"
-				"OnTrigger" "KingTankRailgunRight,SetPlaybackRate,0,0,-1"
+				"OnTrigger" "KingTankRailgunLeft,SetPlaybackRate,0.0001,0,-1"
+				"OnTrigger" "KingTankRailgunRight,SetPlaybackRate,0.0001,0,-1"
 
 				"OnTrigger" "KingTankRailgunLeftWeapon,SetParentAttachment,barrel,0.1,-1"
 				"OnTrigger" "KingTankRailgunLeftWeapon,$SetLocalOrigin,25 0 0,0.2,-1"
@@ -2236,6 +2267,13 @@ WaveSchedule
 				// Artillery Strike Setup
 				"OnTrigger" "RailgunArtilleryChargeParticleLeft,SetParentAttachment,barrel,0.1,-1"
 				"OnTrigger" "RailgunArtilleryChargeParticleRight,SetParentAttachment,barrel,0.1,-1"
+
+				"OnTrigger" "RailgunLeftBeamStartPoint,SetParentAttachment,barrel,0.1,-1"
+				"OnTrigger" "RailgunRightBeamStartPoint,SetParentAttachment,barrel,0.1,-1"
+				"OnTrigger" "RailgunLeftBeamEndPoint,SetParentAttachment,barrel,0.1,-1"
+				"OnTrigger" "RailgunRightBeamEndPoint,SetParentAttachment,barrel,0.1,-1"
+				"OnTrigger" "RailgunLeftBeamEndPoint,$SetLocalOrigin,10000 0 0,0.2,-1"
+				"OnTrigger" "RailgunRightBeamEndPoint,$SetLocalOrigin,10000 0 0,0.2,-1"
 
 				//"OnTrigger" "KingTankRailgunLeftRunScriptCodeself.SetPoseParameter(0, 1)0-1"
 				//"OnTrigger" "KingTankRailgunRightRunScriptCodeself.SetPoseParameter(0, 1)0-1"
@@ -2408,10 +2446,8 @@ WaveSchedule
 				"disablebonefollowers" "1"
 				"disableshadows" "1"
 			}
-
-			// KING TANK PHASE 1 //
 			
-			// MAIN WEAPONS //
+			// ROCKETPOD ATTACKS //
 
 			// Burst
 			logic_relay
@@ -2720,11 +2756,15 @@ WaveSchedule
 				"OnTrigger" "KingTankRailgunRightRotator,Start,,0,-1"
 				"OnTrigger" "KingTankRailgunLeftRotator,Start,,0,-1"
 
+				"OnTrigger" "BigNetRunScriptCodeEmitSoundEx({sound_name = `mvm/mvm_deploy_giant.wav`, channel = 6, pitch = 30})0-1"
+				"OnTrigger" "BigNetRunScriptCodeEmitSoundEx({sound_name = `mvm/mvm_deploy_giant.wav`, channel = 6, pitch = 30})0-1"
+
 				"OnTrigger" "KingTankRailgunLeft,SetPlaybackRate,0.5,2.67,-1"
 				"OnTrigger" "KingTankRailgunRight,SetPlaybackRate,0.5,2.67,-1"
 
-				"OnTrigger" "KingTankRailgunLeft,SetPlaybackRate,0,6,-1"
-				"OnTrigger" "KingTankRailgunRight,SetPlaybackRate,0,6,-1"
+				"OnTrigger" "tf_gamerules,PlayVO,ambient/levels/citadel/portal_open1_adpcm.wav,5.5,-1"
+				"OnTrigger" "KingTankRailgunLeft,SetPlaybackRate,0.0001,6,-1"
+				"OnTrigger" "KingTankRailgunRight,SetPlaybackRate,0.0001,6,-1"
 				"OnTrigger" "KingTankRailgunRightRotator,Stop,,6,-1"
 				"OnTrigger" "KingTankRailgunLeftRotator,Stop,,6,-1"
 
@@ -2737,17 +2777,49 @@ WaveSchedule
 				"OnTrigger" "KingTankRailgunRight,SetPlaybackRate,1,8,-1"
 				"OnTrigger" "tf_gamerules,PlayVO,weapons/csgo_awp_shoot_crit.wav,8,-1"
 				"OnTrigger" "tf_gamerules,PlayVO,weapons/csgo_awp_shoot_crit.wav,8,-1"
+				"OnTrigger" "RailgunLeftBeam,Alpha,255,8,-1"
+				"OnTrigger" "RailgunRightBeam,Alpha,255,8,-1"
 				"OnTrigger" "RailgunArtilleryChargeParticleLeft,Stop,,8,-1"
 				"OnTrigger" "RailgunArtilleryChargeParticleRight,Stop,,8,-1"
 				
-				"OnTrigger" "KingTankRailgunLeft,SetPlaybackRate,0,8.96,-1"
-				"OnTrigger" "KingTankRailgunRight,SetPlaybackRate,0,8.96,-1"
+				"OnTrigger" "KingTankRailgunLeft,SetPlaybackRate,0.0001,9.125,-1"
+				"OnTrigger" "KingTankRailgunRight,SetPlaybackRate,0.0001,9.125,-1"
+
+				"OnTrigger" "RailgunLeftBeam,Alpha,230,9.2,-1"
+				"OnTrigger" "RailgunRightBeam,Alpha,230,9.2,-1"
+				"OnTrigger" "RailgunLeftBeam,Alpha,205,9.3,-1"
+				"OnTrigger" "RailgunRightBeam,Alpha,205,9.3,-1"
+				"OnTrigger" "RailgunLeftBeam,Alpha,180,9.4,-1"
+				"OnTrigger" "RailgunRightBeam,Alpha,180,9.4,-1"
+				"OnTrigger" "RailgunLeftBeam,Alpha,155,9.5,-1"
+				"OnTrigger" "RailgunRightBeam,Alpha,155,9.5,-1"
+				"OnTrigger" "RailgunLeftBeam,Alpha,130,9.6,-1"
+				"OnTrigger" "RailgunRightBeam,Alpha,130,9.6,-1"
+				"OnTrigger" "RailgunLeftBeam,Alpha,105,9.7,-1"
+				"OnTrigger" "RailgunRightBeam,Alpha,105,9.7,-1"
+				"OnTrigger" "RailgunLeftBeam,Alpha,80,9.8,-1"
+				"OnTrigger" "RailgunRightBeam,Alpha,80,9.8,-1"
+				"OnTrigger" "RailgunLeftBeam,Alpha,55,9.9,-1"
+				"OnTrigger" "RailgunRightBeam,Alpha,55,9.9,-1"
+				"OnTrigger" "RailgunLeftBeam,Alpha,30,10,-1"
+				"OnTrigger" "RailgunRightBeam,Alpha,30,10,-1"
+				"OnTrigger" "RailgunLeftBeam,Alpha,5,10.1,-1"
+				"OnTrigger" "RailgunRightBeam,Alpha,5,10.1,-1"
+				"OnTrigger" "RailgunLeftBeam,Alpha,0,10.2,-1"
+				"OnTrigger" "RailgunRightBeam,Alpha,0,10.2,-1"
 
 				"OnTrigger" "KingTankRailgunRightRotator,Reverse,,9.9,-1"
 				"OnTrigger" "KingTankRailgunLeftRotator,Reverse,,9.9,-1"
 				
 				"OnTrigger" "KingTankRailgunRightRotator,Start,,10,-1"
 				"OnTrigger" "KingTankRailgunLeftRotator,Start,,10,-1"
+
+				"OnTrigger" "BigNet,RunScriptCode,BombardmentScript.Bombardment(2),12,-1"
+				"OnTrigger" "BigNet,RunScriptCode,BombardmentScript.Bombardment(2),14,-1"
+				"OnTrigger" "BigNet,RunScriptCode,BombardmentScript.Bombardment(2),16,-1"
+				"OnTrigger" "BigNet,RunScriptCode,BombardmentScript.Bombardment(2),18,-1"
+				"OnTrigger" "BigNet,RunScriptCode,BombardmentScript.Bombardment(2),20,-1"
+				"OnTrigger" "BigNet,RunScriptCode,BombardmentScript.Bombardment(2),22`,-1"
 
 				"OnTrigger" "KingTankRailgunRightRotator,Stop,,16,-1"
 				"OnTrigger" "KingTankRailgunLeftRotator,Stop,,16,-1"
@@ -2765,6 +2837,87 @@ WaveSchedule
 			{
 				"targetname" "RailgunArtilleryChargeParticleRight"
 				"parentname" "KingTankRailgunRight"
+				"effect_name" "utaunt_poweraura_teamcolor_blue"
+			}
+
+			env_beam
+			{
+				"targetname" "RailgunLeftBeam"
+
+				"LightningStart" "RailgunLeftBeamStartPoint"
+				"LightningEnd" "RailgunLeftBeamEndPoint"
+
+				"BoltWidth" "48"
+				"NoiseAmplitude" "0"
+				"texture" "sprites/laserbeam.spr"
+				"TextureScroll" "32"
+				"renderamt" "0"
+				"rendercolor" "180 180 255"
+
+				"spawnflags" "1"
+			}
+			env_beam
+			{
+				"targetname" "RailgunRightBeam"
+
+				"LightningStart" "RailgunRightBeamStartPoint"
+				"LightningEnd" "RailgunRightBeamEndPoint"
+
+				"BoltWidth" "48"
+				"NoiseAmplitude" "0"
+				"texture" "sprites/laserbeam.spr"
+				"TextureScroll" "32"
+				"renderamt" "0"
+				"rendercolor" "180 180 255"
+
+				"spawnflags" "1"
+			}
+
+			prop_dynamic
+			{
+				"targetname" "RailgunLeftBeamStartPoint"
+				"parentname" "KingTankRailgunLeft"
+				"model" "models/empty.mdl"
+
+				"disablebonefollowers" "1"
+				"disableshadows" "1"
+			}
+			prop_dynamic
+			{
+				"targetname" "RailgunLeftBeamEndPoint"
+				"parentname" "KingTankRailgunLeft"
+				"model" "models/empty.mdl"
+
+				"disablebonefollowers" "1"
+				"disableshadows" "1"
+			}
+			info_particle_system
+			{
+				"parentname" "RailgunLeftBeamEndPoint"
+				"effect_name" "utaunt_poweraura_teamcolor_blue"
+			}
+			
+			prop_dynamic
+			{
+				"targetname" "RailgunRightBeamStartPoint"
+				"parentname" "KingTankRailgunRight"
+				"model" "models/empty.mdl"
+
+				"disablebonefollowers" "1"
+				"disableshadows" "1"
+			}
+			prop_dynamic
+			{
+				"targetname" "RailgunRightBeamEndPoint"
+				"parentname" "KingTankRailgunRight"
+				"model" "models/empty.mdl"
+
+				"disablebonefollowers" "1"
+				"disableshadows" "1"
+			}
+			info_particle_system
+			{
+				"parentname" "RailgunRightBeamEndPoint"
 				"effect_name" "utaunt_poweraura_teamcolor_blue"
 			}
 
@@ -2889,6 +3042,40 @@ WaveSchedule
 
 				"startdisabled" "1"
 			}
+
+			//// TANK DEPLOY SEQUENCE ////
+
+			logic_relay
+			{
+				"targetname" "KingTankTeleportRelay"
+
+				"OnTrigger" "BenedictGrandTank,CallScriptFunction,ToggleUber,,0,-1"
+				"OnTrigger" "KingTankCannon,Skin,3,0,-1"
+				"OnTrigger" "KingTankRailgunLeft,Skin,3,0,-1"
+				"OnTrigger" "KingTankRailgunRight,Skin,3,0,-1"
+
+				"OnTrigger" "BenedictGrandTank,$SetLocalOrigin,940 -2414 100,3,-1"
+				"OnTrigger" "tank_path_king_2,$SetLocalOrigin,0 -2414 100,3,-1"
+			}
+
+			logic_relay
+			{
+				"targetname" "BenedictGrandTankDeployRelay"
+
+				"OnTrigger" "BenedictGrandTank,SetSpeed,0,0,-1"
+				"OnTrigger" "BenedictGrandTank,CallScriptFunction,ToggleUber,,0,-1"
+				"OnTrigger" "tf_gamerules,PlayVO,vo/mvm_bomb_alerts07.mp3,0,-1"
+				"OnTrigger" "KingTankCannon,Skin,1,1,-1"
+				"OnTrigger" "KingTankRailgunLeft,Skin,1,1,-1"
+				"OnTrigger" "KingTankRailgunRight,Skin,1,1,-1"
+
+				"OnTrigger" "BenedictGrandTankRunScriptCodeself.ResetSequence(1)0-1"
+				"OnTrigger" "BenedictGrandTank,RunScriptCode,self.StopAnimation(),0.015,-1"
+				"OnTrigger" "BenedictGrandTank,RunScriptCode,self.SetPlaybackRate(0.5),0.03,-1"
+
+				"OnTrigger" "BenedictGrandTank,RunScriptCode,self.SetPlaybackRate(1),13.66,-1"
+				"OnTrigger" "boss_deploy_relay,Trigger,,16,-1"
+			}
 		}
 		CombatTankFinalBossPathTriggerPT
 		{
@@ -2921,7 +3108,6 @@ WaveSchedule
 				"max" "10"
 
 				"OutValue" "TankNodeTeleporterTracker,InValue,,0,-1"
-				"OutValue" "tf_gamerules,PlayVO,ui/killsound_beepo.wav,0,-1"
 
 				"OnHitMax" "!self,SetValue,0,0,-1"
 				"OnHitMax" "!self,Add,1,0.1,-1"
@@ -3154,6 +3340,71 @@ WaveSchedule
 
                 "startdisabled" "1"
             }
+		}
+
+		BombardmentPT
+		{
+			RemoveIfKilled "BombardmentIndicator"
+
+			OnSpawnOutput
+			{
+				Target "BombardmentRelay"
+				Action Trigger
+			}
+
+			logic_relay
+			{
+				"targetname" "BombardmentRelay"
+		
+				"OnTrigger" "BombardmentIndicatorRunScriptCodeEmitSoundEx({sound_name = `ui/rd_2base_alarm.wav`, channel = 6, sound_level = 90, origin = self.GetOrigin() + Vector(0, 0, 40)})0-1"
+
+				"OnTrigger" "BombardmentIndicatorRunScriptCodeEmitSoundEx({sound_name = `misc/rd_finale_beep01.wav`, channel = 6, sound_level = 90, origin = self.GetOrigin() + Vector(0, 0, 40)})1-1"
+				"OnTrigger" "BombardmentIndicatorRunScriptCodeEmitSoundEx({sound_name = `misc/rd_finale_beep01.wav`, channel = 6, sound_level = 90, origin = self.GetOrigin() + Vector(0, 0, 40)})2-1"
+				
+				"OnTrigger" "BombardmentIndicator,Skin,0,3,-1"
+				"OnTrigger" "BombardmentIndicatorRunScriptCodeEmitSoundEx({sound_name = `misc/rd_finale_beep01.wav`, channel = 6, sound_level = 90, origin = self.GetOrigin() + Vector(0, 0, 40)})3-1"
+				"OnTrigger" "BombardmentIndicatorRunScriptCodeEmitSoundEx({sound_name = `misc/rd_finale_beep01.wav`, channel = 6, sound_level = 90, origin = self.GetOrigin() + Vector(0, 0, 40)})3.33-1"
+				"OnTrigger" "BombardmentIndicatorRunScriptCodeEmitSoundEx({sound_name = `misc/rd_finale_beep01.wav`, channel = 6, sound_level = 90, origin = self.GetOrigin() + Vector(0, 0, 40)})3.66-1"
+
+				"OnTrigger" "BombardmentDamage,FireOnce,,4,-1"
+				"OnTrigger" "BombardmentParticle,Start,,4,-1"
+				"OnTrigger" "BombardmentIndicatorRunScriptCodeEmitSoundEx({sound_name = `ambient/explosions/explode_1.wav`, channel = 6, sound_level = 90, origin = self.GetOrigin() + Vector(0, 0, 40)})4-1"
+				"OnTrigger" "BombardmentIndicatorRunScriptCodeEmitSoundEx({sound_name = `ambient/explosions/explode_2.wav`, channel = 6, sound_level = 85, origin = self.GetOrigin() + Vector(0, 0, 40)})4-1"
+				"OnTrigger" "BombardmentIndicatorRunScriptCodeScreenShake(self.GetOrigin() + Vector(0, 0, 20), 24, 40, 3, 4000, 0, true)4-1"
+
+				"OnTrigger" "BombardmentIndicator,SetAnimation,end,4,-1"
+				"OnTrigger" "BombardmentIndicator,Kill,,5,-1"
+			}
+
+			prop_dynamic
+			{
+				"targetname" "BombardmentIndicator"
+				"origin" "0 0 10"
+
+				"model" "models/props_mvm/indicator/indicator_circle.mdl"
+				"modelscale" "5"
+				"skin" "1"
+				"defaultanim" "start"
+
+				"disablebonefollowers" "1"
+				"disableshadows" "1"
+			}
+
+			tf_point_weapon_mimic
+			{
+				"targetname" "BombardmentDamage"
+				"origin" "0 0 10"
+
+				"$weaponname" "BombardmentWeapon"
+
+				"$OnFire" "!self,DetonateStickies,,0,-1"
+			}
+			info_particle_system
+			{
+				"targetname" "BombardmentParticle"
+				"angles" "-90 0 0"
+				"effect_name" "fireSmokeExplosion2"
+			}
 		}
 
 		//// TANK PTs ////
@@ -3416,8 +3667,8 @@ WaveSchedule
 			{
 				"targetname" "BigBadSetupRelay"
 
-				"OnTrigger" "tf_gamerules,PlayVO,lastlegs_alt_cmprsd.mp3,0,-1"
-				"OnTrigger" "tf_gamerules,PlayVO,lastlegs_alt_cmprsd.mp3,0,-1"
+				"OnTrigger" "tf_gamerules,PlayVO,#lastlegs_alt_cmprsd.mp3,0,-1"
+				"OnTrigger" "tf_gamerules,PlayVO,#lastlegs_alt_cmprsd.mp3,0,-1"
 
 				"OnTrigger" "BenedictUberTank,AddOutput,rendermode 1,0,-1"
 				"OnTrigger" "@c@BenedictUberTank,AddOutput,rendermode 1,0,-1"
@@ -8263,6 +8514,38 @@ WaveSchedule
 				IsCrit 1
 				StartingPathTrackNode "tank_path_king_1"
 				SpawnTemplate "CombatTankFinalBossPT"
+			}
+		}
+
+		WaveSpawn
+		{
+			Name "Wave7_Jimothy"
+			Where spawnbot_aerial
+			Support 1
+			TotalCount 20
+			MaxActive 20
+			SpawnCount 1
+			WaitBeforeStarting 2
+			WaitBetweenSpawns 0
+			TotalCurrency 20
+
+			TFBot
+			{
+				Class Soldier
+				Skill Expert
+				Health 100000
+				Attributes HoldFireUntilFullReload
+				Action Mobber
+
+				AddCond
+				{
+					Index 43
+				}
+
+				CharacterAttributes
+				{
+					"cancel falling damage" 1
+				}
 			}
 		}
 	}

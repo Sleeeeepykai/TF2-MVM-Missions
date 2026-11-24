@@ -925,21 +925,6 @@ WaveSchedule
 
 			logic_relay
 			{
-				"targetname" "TeleTankActivateRelay"
-
-				"OnTrigger" "!activator,SetSpeed,13,0,-1"
-				"OnTrigger" "tf_gamerules,PlayVO,misc/doomsday_lift_warning.wav,0,-1"
-				"OnTrigger" "!activator,SetSpeed,26,2,-1"
-				"OnTrigger" "!activator,SetSpeed,39,4,-1"
-				"OnTrigger" "tf_gamerules,PlayVO,mvm/mvm_tele_activate.wav,4,-1"
-				"OnTrigger" "TeleTankParticle,Start,,4,-1"
-				"OnTrigger" "!activator,SetSpeed,52,6,-1"
-				"OnTrigger" "pop_interface,$ResumeWaveSpawn,Wave3_Subwave1_BurstDemos,6,-1"
-				"OnTrigger" "!activator,SetSpeed,75,8,-1"
-			}
-
-			logic_relay
-			{
 				"targetname" "PointBUnlockRelay"
 
 				"OnTrigger" "cap_b,SetLocked,0,0,-1"
@@ -955,7 +940,7 @@ WaveSchedule
 			prop_dynamic
 			{
 				"targetname" "GateBForwardTeleporter"
-				"origin" "-3914 1616 -246"
+				"origin" "-3187 1621 -253"
 				"model" "models/buildables/teleporter_light.mdl"
 				"skin" "1"
 				"solid" "0"
@@ -966,7 +951,7 @@ WaveSchedule
 			info_particle_system
 			{
 				"targetname" "GateBForwardTeleporterParticle"
-				"origin" "-3914 1616 -246"
+				"origin" "-3187 1621 -253"
 				"effect_name" "teleporter_blue_charged_level3"
 			}
 
@@ -1028,6 +1013,7 @@ WaveSchedule
 
 				"OnTrigger" "tf_gamerules,PlayVO,vo/mvm_get_to_upgrade01.mp3,0,1"
 				"OnTrigger" "BigNetRunScriptCodeSendGlobalGameEvent(`show_annotation`, {text = `The upgrade station is open!`, lifetime = 5, worldPosX = 434, worldPosY = 666, worldPosZ = 53})0,-1"
+				"OnTrigger" "GateATankTeleporter,Kill,,0,-1"
 
 				"OnTrigger" "forward_station_enable,Trigger,,0,-1"
 				"OnTrigger" "Wave3Music,FadeOut,3,0,-1"
@@ -1073,6 +1059,11 @@ WaveSchedule
 				"OnTrigger" "tf_gamerules,PlayVO,mvm/mvm_tele_deliver.wav,37,1"
 				"OnTrigger" "PlayerRunScriptCodeScreenFade(null, 186, 186, 186, 255, 1, 0.1, 1)37-1"
 				"OnTrigger" "pop_interface,$ResumeWaveSpawn,Wave3_Subwave4_TimedDisaster,37,-1"
+
+				"OnTrigger" "FrontTeleporter,Kill,,37,-1"
+				"OnTrigger" "FrontTeleporterBarrier,Kill,,37,-1"
+				"OnTrigger" "FrontTeleporterParticle1,Kill,,37,-1"
+				"OnTrigger" "FrontTeleporterParticle2,Kill,,37,-1"
 			}
 
 			prop_dynamic
@@ -1960,6 +1951,21 @@ WaveSchedule
 				"targetname" "TeleTankSetup"
 
 				"OnTrigger" "!activator,AddOutput,OnHealthBelow90Percent TeleTankActivateRelay:Trigger::0:-1,0,-1"
+			}
+
+			logic_relay
+			{
+				"targetname" "TeleTankActivateRelay"
+
+				"OnTrigger" "!activator,SetSpeed,13,0,-1"
+				"OnTrigger" "tf_gamerules,PlayVO,misc/doomsday_lift_warning.wav,0,-1"
+				"OnTrigger" "!activator,SetSpeed,26,2,-1"
+				"OnTrigger" "!activator,SetSpeed,39,4,-1"
+				"OnTrigger" "tf_gamerules,PlayVO,mvm/mvm_tele_activate.wav,4,-1"
+				"OnTrigger" "TeleTankParticle,Start,,4,-1"
+				"OnTrigger" "!activator,SetSpeed,52,6,-1"
+				"OnTrigger" "pop_interface,$ResumeWaveSpawn,Wave3_Subwave1_BurstDemos,6,-1"
+				"OnTrigger" "!activator,SetSpeed,75,8,-1"
 			}
 
 			info_particle_system
@@ -3014,6 +3020,24 @@ WaveSchedule
 
 		AlloyedGenesisPT
 		{
+			KeepAlive 1
+
+			RemoveIfKilled "AlloyedGenesisAttackInit"
+
+			OnParentKilledOutput
+			{
+				Target "AlloyedGenesisDeathPT"
+				Action ForceSpawnAtEntityOrigin
+				Param "AlloyedGenesisTarget"
+				Delay -1
+			}
+			OnParentKilledOutput
+			{
+				Target "AlloyedGenesisAttackInit"
+				Action Kill
+				Delay 0.2
+			}
+
 			OnSpawnOutput
 			{
 				Target AlloyedGenesisTarget
@@ -3242,7 +3266,7 @@ WaveSchedule
 
 				"OnTrigger" "AlloyedGenesisBotProp,SetPlaybackRate,1,12,-1"
 				"OnTrigger" "AlloyedGenesisMegaLaser,Disable,,12,-1"
-				//"OnTrigger" "AlloyedGenesisLoseConditionTimer,Trigger,,12,-1"
+				"OnTrigger" "AlloyedGenesisLoseConditionTimer,Trigger,,12,-1"
 
 				"OnTrigger" "AlloyedGenesisBotProp,SetAnimation,run_PRIMARY,12.95,-1"
 				"OnTrigger" "AlloyedGenesisBotProp,Disable,,13,-1"
@@ -3473,6 +3497,28 @@ WaveSchedule
 			{
 				"targetname" "AlloyedGenesisPhase2TransitionRelay"
 
+				// Attack Disabling //
+
+				// Intro Megalaser
+				"OnTrigger" "AlloyedGenesisIntroMegaLaserRelay,CancelPending,,0,-1"
+
+				"OnTrigger" "AlloyedGenesisBotProp,Disable,,0,-1"
+				"OnTrigger" "AlloyedGenesisGlow,Enable,,0,-1"
+				"OnTrigger" "AlloyedGenesisMegaLaser,Disable,,0,-1"
+				"OnTrigger" "AlloyedGenesisMegaLaserChargeParticle,Stop,,0,-1"
+				"OnTrigger" "AlloyedGenesisMegaLaserChargeParticle2,Stop,,0,-1"
+
+				"OnTrigger" "AlloyedGenesisMegaLaserDamageDetector,$StopFiring,,0,-1"
+				"OnTrigger" "AlloyedGenesisMegaLaserDamageTrigger,Disable,,0,-1"
+
+				// Obsolescence Stomp
+				"OnTrigger" "AlloyedGenesisObsolescenceStompRelay,CancelPending,,0,-1"
+
+				// Trolldier
+				"OnTrigger" "AlloyedGenesisTrolldierSetupRelay,CancelPending,,0,-1"
+
+				// Actual Phase Transition //
+
 				"OnTrigger" "AlloyedGenesisPhase2TransitionActivateRelay,Disable,,0,-1"
 				"OnTrigger" "TimerLoseConditionRelay,Trigger,,0,-1"
 				"OnTrigger" "!activator,$AddPlayerAttribute,gesture speed increase|0,0,-1"
@@ -3498,6 +3544,52 @@ WaveSchedule
 			{
 				"targetname" "AlloyedGenesisPhase3TransitionRelay"
 
+				// Attack Disabling //
+
+				// Vortex Champ
+				"OnTrigger" "AlloyedGenesisVortexMegaLaserRelay,CancelPending,,0,-1"
+				"OnTrigger" "AlloyedGenesisBotProp,Disable,,0,-1"
+				"OnTrigger" "AlloyedGenesisGlow,Enable,,0,-1"
+
+				"OnTrigger" "AlloyedGenesisMegaLaser,Disable,,0,-1"
+				"OnTrigger" "AlloyedGenesisMegaLaserChargeParticle,Stop,,0,-1"
+				"OnTrigger" "AlloyedGenesisMegaLaserPortal,Disable,,0,-1"
+				"OnTrigger" "AlloyedGenesisMegaLaserPortalParticle,Stop,,0,-1"
+
+				"OnTrigger" "AlloyedGenesisVortexSpinRelay,CancelPending,,0,-1"
+
+				"OnTrigger" "AlloyedGenesisVortexMegaLaser,Disable,,0,-1"
+				"OnTrigger" "AlloyedGenesisVortexMegaLaserRotator,Stop,,0,-1"
+				"OnTrigger" "AlloyedGenesisVortexMegaLaserDamage,Disable,,0,-1"
+				"OnTrigger" "AlloyedGenesisVortexMegaLaserParticle,Stop,,0,-1"
+				"OnTrigger" "AlloyedGenesisVortexDrag,Disable,,0,-1"
+				"OnTrigger" "AlloyedGenesisVortexDamage,Disable,,0,-1"
+
+				"OnTrigger" "AlloyedGenesisVortexProp,$SetKey$renderfx,6,0,-1"
+				"OnTrigger" "AlloyedGenesisVortexParticle,Stop,,0,-1"
+
+				// Foreman
+
+				"OnTrigger" "AlloyedGenesisForemanSlamRelay,CancelPending,,0,-1"
+				"OnTrigger" "AlloyedGenesisForemanAxeThrowRelay,CancelPending,,0,-1"
+				"OnTrigger" "!activatorRunScriptCodeself.RemoveCustomAttribute(`hand scale`)0-1"
+
+				// John Baseball
+
+				"OnTrigger" "AlloyedGenesisJohnBaseballSwarmRelay,CancelPending,,0,-1"
+
+				// Mecha Miner Burrow
+
+				"OnTrigger" "AlloyedGenesisBurrowComboRelay,CancelPending,,0,-1"
+				"OnTrigger" "AlloyedGenesisBurrowRelay,CancelPending,,0,-1"
+				"OnTrigger" "AlloyedGenesisUnBurrowRelay,CancelPending,,0,-1"
+
+				// Overclocked Dave Projectile Throw
+
+				"OnTrigger" "AlloyedGenesisOverclockedDaveProjectileThrowRelay,CancelPending,,0,-1"
+
+				// Actual Phase Transition //
+
 				"OnTrigger" "AlloyedGenesisPhase3TransitionActivateRelay,Disable,,0,-1"
 				"OnTrigger" "TimerLoseConditionRelay,Trigger,,0,-1"
 				"OnTrigger" "!activator,$AddPlayerAttribute,gesture speed increase|0,0,-1"
@@ -3522,6 +3614,34 @@ WaveSchedule
 			logic_relay
 			{
 				"targetname" "AlloyedGenesisFinaleTransitionRelay"
+
+				// Attack Disabling //
+
+				// Megalaser Rain
+
+				"OnTrigger" "AlloyedGenesisMegaLaserRainAttackRelay,CancelPending,,0,-1"
+				"OnTrigger" "!activator,$RemoveCond,7,0,-1"
+
+				"OnTrigger" "FallenShocksLightningGigaTesla,TurnOff,,0,-1"
+				"OnTrigger" "FallenShocksLightningGigaOrb,Stop,,0,-1"
+				"OnTrigger" "AlloyedMegaLaser,Disable,,0,-1"
+
+				// Mega Slam
+
+				"OnTrigger" "AlloyedGenesisMegaSlamAttackRelay,CancelPending,,0,-1"
+
+				// Laser Bomb Kick
+
+				"OnTrigger" "AlloyedGenesisLaserBombKickAttackRelay,CancelPending,,0,-1"
+
+				// Projectile Orb
+
+				"OnTrigger" "AlloyedGenesisProjectileOrbAttackRelay,CancelPending,,0,-1"
+				"OnTrigger" "FallenShocksLightningGigaTesla,TurnOff,,0,-1"
+				"OnTrigger" "FallenShocksLightningGigaOrb,Stop,,0,-1"
+				"OnTrigger" "AlloyedGenesisProjectileOrbWeapon,$StopFiring,,0,-1"
+
+				// Actual Finale Transition //
 
 				"OnTrigger" "AlloyedGenesisFinaleTransitionActivateRelay,Disable,,0,-1"
 				"OnTrigger" "TimerLoseConditionRelay,Trigger,,0,-1"
@@ -4741,10 +4861,12 @@ WaveSchedule
                 "OnTrigger" "FallenShocksLightningGigaTesla,TurnOff,,5.25,-1"
 				"OnTrigger" "FallenShocksLightningGigaOrb,Stop,,5.25,-1"
                 "OnTrigger" "AlloyedMegaLaser,Disable,,5.25,-1"
-                "OnTrigger" "!activatorRunScriptCodeforeach(player in CzUtil.GetClosestPlayersToBot(self,6))EntFire(`AlloyedGenesisMegalaserRainPT`, `ForceSpawnAtEntityOrigin`, `!activator`, 0, player)8.25-1"
-                "OnTrigger" "!activatorRunScriptCodeforeach(player in CzUtil.GetClosestPlayersToBot(self,6))EntFire(`AlloyedGenesisMegalaserRainPT`, `ForceSpawnAtEntityOrigin`, `!activator`, 0, player)15.75-1"
-                "OnTrigger" "!activatorRunScriptCodeforeach(player in CzUtil.GetClosestPlayersToBot(self,6))EntFire(`AlloyedGenesisMegalaserRainPT`, `ForceSpawnAtEntityOrigin`, `!activator`, 0, player)23.25-1"
-                "OnTrigger" "AlloyedGenesisAttackInit,Trigger,,24,-1"
+                "OnTrigger" "!activatorRunScriptCodeforeach(player in CzUtil.GetClosestPlayersToBot(self,6))EntFire(`AlloyedGenesisMegalaserRainPT`, `ForceSpawnAtEntityOrigin`, `!activator`, 0, player)7.25-1"
+                "OnTrigger" "!activatorRunScriptCodeforeach(player in CzUtil.GetClosestPlayersToBot(self,6))EntFire(`AlloyedGenesisMegalaserRainPT`, `ForceSpawnAtEntityOrigin`, `!activator`, 0, player)10.25-1"
+                "OnTrigger" "!activatorRunScriptCodeforeach(player in CzUtil.GetClosestPlayersToBot(self,6))EntFire(`AlloyedGenesisMegalaserRainPT`, `ForceSpawnAtEntityOrigin`, `!activator`, 0, player)13.25-1"
+				"OnTrigger" "!activatorRunScriptCodeforeach(player in CzUtil.GetClosestPlayersToBot(self,6))EntFire(`AlloyedGenesisMegalaserRainPT`, `ForceSpawnAtEntityOrigin`, `!activator`, 0, player)16.25-1"
+				"OnTrigger" "!activatorRunScriptCodeforeach(player in CzUtil.GetClosestPlayersToBot(self,6))EntFire(`AlloyedGenesisMegalaserRainPT`, `ForceSpawnAtEntityOrigin`, `!activator`, 0, player)19.25-1"
+                "OnTrigger" "AlloyedGenesisAttackInit,Trigger,,22.25,-1"
             }
 
             point_tesla
@@ -9217,6 +9339,13 @@ WaveSchedule
 						Repeats 1
 					}
 
+					FireInput
+					{
+						Target "TimedDisasterIntroRelay"
+						Action Trigger
+						Repeats 1
+					}
+
 					ChangeAttributes
 					{
 						Name "TimedDisasterNuke"
@@ -9275,7 +9404,7 @@ WaveSchedule
 					Attributes SuppressFire
 					WeaponRestrictions PrimaryOnly
 
-					Item "MultiPillLauncher"
+					Item "MultiPillLauncher" [$SIGSEGV]
 
 					AddAttribute
 					{
@@ -9317,7 +9446,7 @@ WaveSchedule
 					Attributes SuppressFire
 					WeaponRestrictions PrimaryOnly
 
-					Item "MultiPillLauncher2"
+					Item "MultiPillLauncher2" [$SIGSEGV]
 
 					AddAttribute
 					{
@@ -9392,7 +9521,7 @@ WaveSchedule
 					Attributes SuppressFire
 					WeaponRestrictions PrimaryOnly
 
-					Item "PillRain"
+					Item "PillRain" [$SIGSEGV]
 
 					AddAttribute
 					{
@@ -9457,8 +9586,15 @@ WaveSchedule
 					Attributes SuppressFire
 					WeaponRestrictions PrimaryOnly
 
-					Item "TimedDisasterBigBombWeapon"
+					Item "TimedDisasterBigBombWeapon" [$SIGSEGV]
 
+					FireWeapon
+					{
+						Type "Primary"
+						Delay 0
+						Duration 4
+						Cooldown 99
+					}
 					FireInput
 					{
 						Target "TimedDisasterAttackInit"
@@ -11683,7 +11819,7 @@ WaveSchedule
 					}
 
 					TankExt.SetValueOverrides({
-						TARGETANK_CHARGE_DURATION = 3
+						TARGETANK_CHARGE_DURATION = 100
 						TARGETANK_CHARGE_SPEED = 150
 					})
 				  "
@@ -11694,6 +11830,7 @@ WaveSchedule
 			Action RunScriptCode
 			Param "
 					EntFire(`wave_start_relay_expert`, `Trigger`)
+					EntFire(`Wave3StartRelay`, `Trigger`)
 				  "
 		}
 		DoneOutput
@@ -11883,7 +12020,7 @@ WaveSchedule
 					{
 						Target !self
 						Action $SetLocalOrigin
-						Param "-3914 1616 -246"
+						Param "-3187 1621 -253"
 						Delay 0
 						Repeats 1
 					}
@@ -11896,7 +12033,7 @@ WaveSchedule
 					{
 						Target !self
 						Action $SetLocalOrigin
-						Param "-3914 1616 -246"
+						Param "-3187 1621 -253"
 						Delay 0
 						Repeats 1
 					}
@@ -11909,7 +12046,7 @@ WaveSchedule
 					{
 						Target !self
 						Action $SetLocalOrigin
-						Param "-3914 1616 -246"
+						Param "-3187 1621 -253"
 						Delay 0
 						Repeats 1
 					}
@@ -11922,7 +12059,7 @@ WaveSchedule
 					{
 						Target !self
 						Action $SetLocalOrigin
-						Param "-3914 1616 -246"
+						Param "-3187 1621 -253"
 						Delay 0
 						Repeats 1
 					}
@@ -11935,7 +12072,7 @@ WaveSchedule
 					{
 						Target !self
 						Action $SetLocalOrigin
-						Param "-3914 1616 -246"
+						Param "-3187 1621 -253"
 						Delay 0
 						Repeats 1
 					}
@@ -11995,6 +12132,8 @@ WaveSchedule
 
 			Squad
 			{
+				NoWaitForFormation 1 [$SIGSEGV]
+
 				TFBot
 				{
 					Name "Giant Heal-on-Kill Deflector"
@@ -12031,14 +12170,12 @@ WaveSchedule
 					Template T_TFBot_Giant_Soldier_SlowBarrage
 
 					Tag bot_giant
-					Tag bot_gatebot
 				}
 				TFBot
 				{
 					Template T_TFBot_Giant_Soldier_SlowBarrage
 
 					Tag bot_giant
-					Tag bot_gatebot
 				}
 			}
 
@@ -12069,6 +12206,13 @@ WaveSchedule
 				Health 30000
 
 				StartingPathTrackNode "tank_path_hammer_1"
+			}
+
+			FirstSpawnOutput
+			{
+				Target "BarrierDestructionRelay"
+				Action Trigger
+				Delay 12.5
 			}
 		}
 
@@ -12423,6 +12567,7 @@ WaveSchedule
 			{
 				Template T_TFBot_Engineer_Miner
 				Tag bot_gatebot
+				Action Mobber
 
 				FireInput
 				{
@@ -12761,22 +12906,6 @@ WaveSchedule
 					EntFire(`FinaleSetupRelay`, `Trigger`)
 
 					IncludeScript(`bosstickdown`)
-
-					::AlloyedGenesisDeathScript <- {
-						function OnGameEvent_recalculate_holidays(_) { if(GetRoundState() == 3) delete ::AlloyedGenesisDeathScript }
-						function OnGameEvent_player_death(params)
-						{
-							local hVictim = GetPlayerFromUserID(params.userid)
-							if(hVictim.IsBotOfType(1337))
-							{
-								if(hVictim.HasBotTag(`dontdoublehp`))
-								{
-									EntFire(`AlloyedGenesisDeathPT`, `ForceSpawnAtEntityOrigin`, `AlloyedGenesisTarget`)
-								}
-							}
-						}
-					}
-					__CollectGameEventCallbacks(AlloyedGenesisDeathScript)
 				  "
 		}
 		StartWaveOutput
@@ -12785,7 +12914,7 @@ WaveSchedule
 			Action RunScriptCode
 			Param "
 					EntFire(`wave_start_relay_classic`, `Trigger`)
-					//EntFire(`AlloyedGenesisIntroPT`, `ForceSpawn`)
+					EntFire(`AlloyedGenesisIntroPT`, `ForceSpawn`)
 				  "
 		}
 		DoneOutput
@@ -12815,7 +12944,7 @@ WaveSchedule
             TotalCount 1
             MaxActive 1
             SpawnCount 1
-            //WaitBeforeStarting 12.5
+            WaitBeforeStarting 12.5
             WaitBetweenSpawns 0
 
             TotalCurrency 0

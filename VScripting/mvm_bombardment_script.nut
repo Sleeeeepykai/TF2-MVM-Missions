@@ -1,5 +1,3 @@
-printl("Robot Transformer Initialised")
-
 ::CONST <- getconsttable()
 ::ROOT <- getroottable()
 ::MaxPlayers <- MaxClients().tointeger()
@@ -107,7 +105,7 @@ if (!("ConstantNamingConvention" in ROOT)) // make sure folding is only done onc
             PlayerCount = ValidPlayerArray.len()
         }
 
-        for (local Index = 0; Index < PlayerCount; Index++)
+        for (local PlayerCountIndex = 0; PlayerCountIndex < PlayerCount; PlayerCountIndex++)
         {
             // Picks a Random Number between 0 and the Inputted Number of Players
             local RandomInteger = RandomInt(0, ValidPlayerArray.len() - 1)
@@ -139,7 +137,9 @@ if (!("ConstantNamingConvention" in ROOT)) // make sure folding is only done onc
             // Teleports the Entity Maker to the Ground and Spawns It
             BombardmentTemplate.SetAbsOrigin(GroundTraceOrigin)
 
-            EntFireByHandle(BombardmentTemplate,ForceSpawn,null,0,null,null)
+            BombardmentTemplate.AcceptInput("ForceSpawn", null, null, null)
         }
     }
 }
+
+__CollectGameEventCallbacks(BombardmentScript)
