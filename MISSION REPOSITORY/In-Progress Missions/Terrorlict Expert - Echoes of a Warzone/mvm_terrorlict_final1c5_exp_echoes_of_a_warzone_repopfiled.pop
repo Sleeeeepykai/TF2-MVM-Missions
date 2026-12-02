@@ -39,13 +39,19 @@ WaveSchedule
 
     PrecacheModel "models/props_mvm/indicator/indicator_circle.mdl"
 
+	PrecacheModel "models/bots/sniper_boss/bot_sniper_boss.mdl"
+
     // Precached Sounds //
 
     // SFX
     PrecacheSound "war_timer_idle_loop.mp3"
+	PrecacheSound "war_timer_increase.mp3"
 
     // Music
     PrecacheSound "militaryprecision.mp3"
+
+	PrecacheSound "thousand_march_intro.mp3"
+	PrecacheSound "thousand_march_loop.mp3"
 
     // Precached Colour-Correction //
 
@@ -131,10 +137,66 @@ WaveSchedule
             {
                 "targetname" "pop_interface"
             }
+
+			// Global Filters
+			filter_multi
+            {
+                "targetname" "filter_redteam_nouber"
+                "Negated" "0"
+                "FilterType" "0"
+
+				"Filter01" "filter_player"
+                "Filter02" "filter_redteam"
+                "Filter03" "filter_is_not_ubered"
+                "Filter04" "filter_is_not_ubered2"
+                "Filter05" "filter_is_not_ubered3"
+                "Filter06" "filter_is_not_ubered4"
+            }
+			filter_multi
+			{
+				"targetname" "filter_redplayer"
+				"Negated" "0"
+                "FilterType" "0"
+
+				"Filter01" "filter_player"
+                "Filter02" "filter_redteam"
+			}
+
+			filter_activator_class
+            {
+                "targetname" "filter_player"
+                "Negated" "0"
+                "filterclass" "Player"
+            }
+			filter_tf_condition
+            {
+                "targetname" "filter_is_not_ubered"
+                "Negated" "1"
+                "condition" "5"
+            }
+            filter_tf_condition
+            {
+                "targetname" "filter_is_not_ubered2"
+                "Negated" "1"
+                "condition" "52"
+            }
+            filter_tf_condition
+            {
+                "targetname" "filter_is_not_ubered3"
+                "Negated" "1"
+                "condition" "51"
+            }
+			filter_tf_condition
+            {
+                "targetname" "filter_is_not_ubered4"
+                "Negated" "1"
+                "condition" "57"
+            }
         }
         MissionPT
         {
             //// MISSION INTRO ////
+
             logic_relay
             {
                 "targetname" "MissionIntroRelay"
@@ -222,6 +284,7 @@ WaveSchedule
             }
 
             //// TIMER INTRO ////
+
             logic_relay
             {
                 "targetname" "TimerIntroRelay"
@@ -233,10 +296,16 @@ WaveSchedule
                 "OnTrigger" "PlayerRunScriptCodeScreenShake(self.GetOrigin(), 16, 9, 3, 50000, 0, true)1.6-1"
 
                 "OnTrigger" "BigNet,RunScriptCode,TextualTimer.Start(),3,-1"
-                "OnTrigger" "BigNetRunScriptCodeSendGlobalGameEvent(`show_annotation`, {text = `THERE IS A BIGGER BOMB TO WORRY ABOUT.`, lifetime = 5, play_sound = `mvm/mvm_warning.wav`, worldPosX = 141, worldPosY = -100, worldPosZ = 571})3,-1"
+				"OnTrigger" "item_teamflag*,ForceResetSilent,,3,-1"
+                "OnTrigger" "BigNetRunScriptCodeSendGlobalGameEvent(`show_annotation`, {text = `THERE IS A BIGGER BOMB TO WORRY ABOUT.`, lifetime = 5, play_sound = `mvm/mvm_warning.wav`, worldPosX = 665, worldPosY = -115, worldPosZ = 600})3,-1"
                 "OnTrigger" "BombPropParticle,Start,,3,-1"
+
+				"OnTrigger" "TankIndicator,Enable,,5,-1"
+				"OnTrigger" "pop_interface,$ResumeWaveSpawn,Subwave2_TutorialTank,8,-1"
+				"OnTrigger" "BigNetRunScriptCodeSendGlobalGameEvent(`show_annotation`, {text = `Destroying Tanks, War Machines and Glowing Enemies will delay the nuke's detonation!`, lifetime = 5, play_sound = `mvm/mvm_warning.wav`, worldPosX = -1726, worldPosY = -67, worldPosZ = 400})8,-1"
             }
 
+			// Big Bomb
             prop_dynamic
             {
                 "targetname" "BombProp"
@@ -254,7 +323,7 @@ WaveSchedule
             {
                 "targetname" "BombProp"
                 "origin" "665 -115 458"
-                "angles" "-95 0 0"
+                "angles" "-10 0 0"
                 
                 "model" "models/props_debris/concrete_debris256pile001a.mdl"
                 "modelscale" "1.75"
@@ -301,7 +370,78 @@ WaveSchedule
                 "origin" "665 -115 538"
                 "effect_name" "dxhr_lightningball_parent_blue"
             }
+
+			// Tutorial Tank Sequence
+
+			logic_relay
+			{
+				"targetname" "TankTutorialCompleteRelay"
+
+				"OnTrigger" "BigNet,RunScriptCode,TextualTimer.Set(120),0,-1"
+				"OnTrigger" "TimerWarning,Disable,,0,-1"
+
+				"OnTrigger" "tf_gamerules,PlayVO,vo/announcer_time_added.mp3,0,-1"
+				"OnTrigger" "tf_gamerules,PlayVO,war_timer_increase.mp3,0,-1"
+
+				"OnTrigger" "ThousandMarchIntro,PlaySound,,1,-1"
+
+				"OnTrigger" "Player,$DisplayTextChat,{yellow}///NOW PLAYING: THOUSAND MARCH BY MR SAUCEMAN///,3,-1"
+
+				"OnTrigger" "ThousandMarchIntro,StopSound,,29.28,-1"
+				"OnTrigger" "ThousandMarchMusicRelay,Trigger,,29.28,-1"
+			}
+
+			prop_dynamic
+			{
+				"targetname" "TankIndicator"
+				"origin" "-1726 -67 325"
+
+				"model" "models/props_mvm/indicator/indicator_circle.mdl"
+				"modelscale" "5"
+				"defaultanim" "start"
+				"skin" "1"
+
+				"disablebonefollowers" "1"
+                "disableshadows" "1"
+                "startdisabled" "1"
+			}
+
+			// Thousand March Music Setup
+
+			logic_relay
+			{
+				"targetname" "ThousandMarchMusicRelay"
+
+				"OnTrigger" "ThousandMarch,PlaySound,,0,-1"
+				"OnTrigger" "ThousandMarch,StopSound,,367.2,-1"
+				"OnTrigger" "ThousandMarchMusicRelay,Trigger,,367.3,-1"
+
+				"spawnflags" "2"
+			}
+
+			ambient_generic
+			{
+				"targetname" "ThousandMarchIntro"
+
+				"message" "#thousand_march_intro.mp3"
+				"health" "10"
+				"pitch" "100"
+
+				"spawnflags" "17"
+			}
+			ambient_generic
+			{
+				"targetname" "ThousandMarch"
+
+				"message" "#thousand_march_loop.mp3"
+				"health" "10"
+				"pitch" "100"
+
+				"spawnflags" "17"
+			}
         }
+
+		// Timer Mechanic PTs //
         TimerMechanicPT
         {
             OnSpawnOutput
@@ -309,7 +449,7 @@ WaveSchedule
                 Target BigNet
                 Action RunScriptCode
                 Param "
-                        IncludeScript(`textualtimer_v3`)
+                        IncludeScript(`textualtimer_v3`, getroottable())
 
                         TextualTimer.SetParams({
                             minutes = 2
@@ -320,11 +460,11 @@ WaveSchedule
                             relayname = `RedLoseRelay`
                         })
 
-                        TextualTimer.AddCallbacks({
-
+                        TextualTimer.AddCallbacks(
+						{
                             `all` : function()
                             {
-                                EntFire(`tf_gamerules`, `PlayVO`, `=35|#war_timer_idle_loop.mp3`)
+                                EntFire(`tf_gamerules`, `PlayVO`, `war_timer_idle_loop.mp3`)
                             }
                             `120` : function()
                             {
@@ -340,8 +480,8 @@ WaveSchedule
                             }
                             `20` : function()
                             {
-                                EntFire(`tf_gamerules`, `PlayVO`, `Announcer.RoundEnds20seconds`);
-                                EntFire(`TimerWarning`, `Enable`);
+                                EntFire(`tf_gamerules`, `PlayVO`, `Announcer.RoundEnds20seconds`)
+                                EntFire(`TimerWarning`, `Enable`)
                             }
                             `10` : function()
                             {
@@ -366,7 +506,7 @@ WaveSchedule
                             `1` : function()
                             {
                                 EntFire(`tf_gamerules`, `PlayVO`, `Announcer.RoundEnds1seconds`)
-                                EntFire(`TimerWarning`, `Disable`);
+                                EntFire(`TimerWarning`, `Disable`)
                             }
                         })
                       "
@@ -430,8 +570,377 @@ WaveSchedule
                 
                 "negated" "1"
             }
+
+			logic_relay
+			{
+				"targetname" "TimerBotRelay_120Seconds"
+
+				"OnTrigger" "BigNet,RunScriptCode,TextualTimer.Add(120),0,-1"
+				"OnTrigger" "TimerWarning,Disable,,0,-1"
+
+				"OnTrigger" "tf_gamerules,PlayVO,vo/announcer_time_added.mp3,0,-1"
+				"OnTrigger" "tf_gamerules,PlayVO,war_timer_increase.mp3,0,-1"
+			}
+			logic_relay
+			{
+				"targetname" "TimerBotRelay_60Seconds"
+
+				"OnTrigger" "BigNet,RunScriptCode,TextualTimer.Add(60),0,-1"
+				"OnTrigger" "TimerWarning,Disable,,0,-1"
+
+				"OnTrigger" "tf_gamerules,PlayVO,vo/announcer_time_added.mp3,0,-1"
+				"OnTrigger" "tf_gamerules,PlayVO,war_timer_increase.mp3,0,-1"
+			}
+			logic_relay
+			{
+				"targetname" "TimerBotRelay_45Seconds"
+
+				"OnTrigger" "BigNet,RunScriptCode,TextualTimer.Add(45),0,-1"
+				"OnTrigger" "TimerWarning,Disable,,0,-1"
+
+				"OnTrigger" "tf_gamerules,PlayVO,vo/announcer_time_added.mp3,0,-1"
+				"OnTrigger" "tf_gamerules,PlayVO,war_timer_increase.mp3,0,-1"
+			}
+			logic_relay
+			{
+				"targetname" "TimerBotRelay_30Seconds"
+
+				"OnTrigger" "BigNet,RunScriptCode,TextualTimer.Add(30),0,-1"
+				"OnTrigger" "TimerWarning,Disable,,0,-1"
+
+				"OnTrigger" "tf_gamerules,PlayVO,vo/announcer_time_added.mp3,0,-1"
+				"OnTrigger" "tf_gamerules,PlayVO,war_timer_increase.mp3,0,-1"
+			}
+			logic_relay
+			{
+				"targetname" "TimerBotRelay_15Seconds"
+
+				"OnTrigger" "BigNet,RunScriptCode,TextualTimer.Add(15),0,-1"
+				"OnTrigger" "TimerWarning,Disable,,0,-1"
+
+				"OnTrigger" "tf_gamerules,PlayVO,vo/announcer_time_added.mp3,0,-1"
+				"OnTrigger" "tf_gamerules,PlayVO,war_timer_increase.mp3,0,-1"
+			}
+			logic_relay
+			{
+				"targetname" "TimerBotRelay_5Seconds"
+
+				"OnTrigger" "BigNet,RunScriptCode,TextualTimer.Add(5),0,-1"
+				"OnTrigger" "TimerWarning,Disable,,0,-1"
+
+				"OnTrigger" "tf_gamerules,PlayVO,vo/announcer_time_added.mp3,0,-1"
+				"OnTrigger" "tf_gamerules,PlayVO,war_timer_increase.mp3,0,-1"
+			}
         }
+
+		TimerBotPT_60Seconds
+		{
+			OnSpawnOutput
+			{
+				Target "TimerBotGlow"
+				Action SetParent
+				Param !activator
+			}
+			OnParentKilledOutput
+			{
+				Target "TimerBotRelay_60Seconds"
+				Action Trigger
+			}
+			tf_glow
+			{
+				"targetname" "TimerBotGlow"
+				"target" "!parent"
+				"GlowColor" "0 255 0 255"
+			}
+		}
+		TimerBotPT_45Seconds
+		{
+			OnSpawnOutput
+			{
+				Target "TimerBotGlow"
+				Action SetParent
+				Param !activator
+			}
+			OnParentKilledOutput
+			{
+				Target "TimerBotRelay_45Seconds"
+				Action Trigger
+			}
+			tf_glow
+			{
+				"targetname" "TimerBotGlow"
+				"target" "!parent"
+				"GlowColor" "0 255 0 255"
+			}
+		}
+		TimerBotPT_30Seconds
+		{
+			OnSpawnOutput
+			{
+				Target "TimerBotGlow"
+				Action SetParent
+				Param !activator
+			}
+			OnParentKilledOutput
+			{
+				Target "TimerBotRelay_30Seconds"
+				Action Trigger
+			}
+			tf_glow
+			{
+				"targetname" "TimerBotGlow"
+				"target" "!parent"
+				"GlowColor" "0 255 0 255"
+			}
+		}
+		TimerBotPT_15Seconds
+		{
+			OnSpawnOutput
+			{
+				Target "TimerBotGlow"
+				Action SetParent
+				Param !activator
+			}
+			OnParentKilledOutput
+			{
+				Target "TimerBotRelay_15Seconds"
+				Action Trigger
+			}
+			tf_glow
+			{
+				"targetname" "TimerBotGlow"
+				"target" "!parent"
+				"GlowColor" "0 255 0 255"
+			}
+		}
+		TimerBotPT_5Seconds
+		{
+			OnSpawnOutput
+			{
+				Target "TimerBotGlow"
+				Action SetParent
+				Param !activator
+			}
+			OnParentKilledOutput
+			{
+				Target "TimerBotRelay_5Seconds"
+				Action Trigger
+			}
+			tf_glow
+			{
+				"targetname" "TimerBotGlow"
+				"target" "!parent"
+				"GlowColor" "0 255 0 255"
+			}
+		}
+
+		TimerTankTutorialPT
+		{
+			OnSpawnOutput
+			{
+				Target "TimerTankSetupRelay"
+				Action Trigger
+			}
+
+			logic_relay
+			{
+				"targetname" "TimerTankSetupRelay"
+
+				"OnTrigger" "!activatorRunScriptCodeNetProps.SetPropInt(self, `m_bGlowEnabled`, 0)0-1"
+				"OnTrigger" "TimerTankGlow,SetParent,!activator,0,-1"
+			}
+			tf_glow
+			{
+				"targetname" "TimerTankGlow"
+				"target" "!parent"
+				"GlowColor" "0 255 0 255"
+			}
+		}
+		TimerTankPT
+		{
+			OnSpawnOutput
+			{
+				Target "TimerTankSetupRelay"
+				Action Trigger
+			}
+			OnParentKilledOutput
+			{
+				Target "TimerBotRelay_45Seconds"
+				Action Trigger
+			}
+
+			logic_relay
+			{
+				"targetname" "TimerTankSetupRelay"
+
+				"OnTrigger" "!activatorRunScriptCodeNetProps.SetPropInt(self, `m_bGlowEnabled`, 0)0-1"
+				"OnTrigger" "TimerTankGlow,SetParent,!activator,0,-1"
+			}
+			tf_glow
+			{
+				"targetname" "TimerTankGlow"
+				"target" "!parent"
+				"GlowColor" "0 255 0 255"
+			}
+		}
+
+		// Drop Pod PTs //
+
+		DropPodPT_3
+		{
+			RemoveIfKilled "DropPodProp"
+
+			OnSpawnOutput
+			{
+				Target "DropPodStrikeRelay"
+				Action Trigger
+			}
+
+			logic_relay
+			{
+				"targetname" "DropPodStrikeRelay"
+
+				"OnTrigger" "tf_gamerules,PlayVO,ambient/alarms/manhack_alert_pass1.wav,0,-1"
+
+				"OnTrigger" "DropPodTrain,SetSpeed,0.1,6,-1"
+				"OnTrigger" "DropPodProp,Enable,,6,-1"
+				"OnTrigger" "DropPodTrailParticle,Start,,6,-1"
+				"OnTrigger" "tf_gamerules,PlayVO,npc/env_headcrabcanister/launch.wav,6,-1"
+
+				"OnTrigger" "DropPodTrain,SetSpeed,1,7,-1"
+				"OnTrigger" "DropPodIndicator,Skin,0,7,-1"
+				"OnTrigger" "tf_gamerules,PlayVO,npc/env_headcrabcanister/incoming.wav,7,-1"
+
+				"OnTrigger" "DropPodProp,Disable,,7.85,-1"
+				"OnTrigger" "DropPodIndicator,Disable,,7.85,-1"
+				"OnTrigger" "DropPodTrailParticle,Stop,,7.85,-1"
+
+				"OnTrigger" "BigNetRunScriptCodeSendGlobalGameEvent(`show_annotation`, {text = `DANGER!`, lifetime = 5, play_sound = ``, worldPosX = 307, worldPosY = 621, worldPosZ = -135})7.85,-1"
+				"OnTrigger" "DropPodExplosionParticle,Start,,7.85,-1"
+				"OnTrigger" "DropPodDamage,Enable,,7.85,-1"
+				"OnTrigger" "DropPodDamage,Disable,,7.95,-1"
+				"OnTrigger" "PlayerRunScriptCodeScreenShake(self.GetOrigin(), 16, 9, 3, 50000, 0, true)7.85-1"
+				"OnTrigger" "tf_gamerules,PlayVO,ambient/explosions/explode_1.wav,7.85,-1"
+				"OnTrigger" "tf_gamerules,PlayVO,weapons/debris2.wav,7.85,-1"
+
+				"OnTrigger" "DropPodProp,Kill,,8,-1"
+			}
+
+			prop_dynamic
+			{
+				"targetname" "DropPodIndicator"
+				"origin" "307 621 -135"
+				
+				"model" "models/props_mvm/indicator/indicator_circle.mdl"
+				"modelscale" "5"
+				"defaultanim" "start"
+				"skin" "1"
+
+				"disablebonefollowers" "1"
+                "disableshadows" "1"
+                "startdisabled" "1"
+			}
+
+			func_tracktrain
+			{
+				"targetname" "DropPodTrain"
+				"origin" "-1237 576 1500"
+				
+				"target" "drop_pod_path_3_1"
+				"velocitytype" "1"
+				"orientationtype" "1"
+				"startspeed" "3000"
+				"speed" "0"
+
+				"disablebonefollowers" "1"
+				"disableshadows" "1"
+			}
+			prop_dynamic
+			{
+				"targetname" "DropPodProp"
+				"parentname" "DropPodTrain"
+				"origin" "-1237 576 1500"
+				"angles" "10 0 0"
+				
+				"model" "models/props_combine/headcrabcannister01a.mdl"
+				"modelscale" "1.75"
+
+				"disablebonefollowers" "1"
+                "disableshadows" "1"
+                "startdisabled" "1"
+			}
+			info_particle_system
+			{
+				"targetname" "DropPodTrailParticle"
+				"parentname" "DropPodTrain"
+				"origin" "-1237 576 1500"
+				"angles" "190 0 0"
+
+				"effect_name" "rockettrail_vents_doomsday"
+			}
+
+			trigger_hurt
+			{
+				"targetname" "DropPodDamage"
+				"filtername" "filter_redteam_nouber"
+				"origin" "307 621 -75"
+				"mins" "-300 -300 -300"
+				"maxs" "300 300 300"
+
+				"damagetype" "64"
+				"damage" "500"
+
+				"spawnflags" "1"
+
+				"disablebonefollowers" "1"
+				"disableshadows" "1"
+				"startdisabled" "1"
+			}
+
+			info_particle_system
+			{
+				"targetname" "DropPodExplosionParticle"
+				"origin" "307 621 -95"
+				
+				"effect_name" "hightower_explosion"
+			}
+			info_particle_system
+			{
+				"targetname" "DropPodExplosionParticle"
+				"origin" "307 621 -95"
+				
+				"effect_name" "fireSmoke_Collumn_mvmAcres"
+			}
+			info_particle_system
+			{
+				"targetname" "DropPodExplosionParticle"
+				"origin" "307 621 -95"
+				
+				"effect_name" "fireSmoke_Collumn_mvmAcres_sm"
+			}
+		}
     }
+
+	//// EXTRA SPAWN POINTS ////
+
+	//// EXTRA TANK PATHS ////
+
+	ExtraTankPath
+    {
+        Name "tank_path_tutorial"
+
+        Node "-1726 -67 400"
+        Node "-1400 -67 1200"
+    }
+
+	// Drop Pod Paths
+
+	ExtraTankPath
+	{
+		Name "drop_pod_path_3"
+		Node "-1237 576 1613"
+        Node "307 621 -135"
+	}
 
     //// SPAWNED POINT TEMPLATES ////
 
@@ -443,6 +952,54 @@ WaveSchedule
 
     Templates
     {
+		//// MINIBOSSES ////
+
+		T_TFBot_Miniboss_Sniper_WarMachine
+		{
+			Name "R1-SL War Machine"
+			Class Sniper
+			ClassIcon sniper_armored
+			Skill Expert
+			Health 15000
+			Attributes MiniBoss
+			Attributes UseBossHealthBar
+			Attributes AlwaysCrit
+			ExtAttr IgnoreNPC
+			Action Sniper
+
+			UseCustomModel "models/bots/sniper_boss/bot_sniper_boss.mdl"
+
+			Item "The AWPer Hand"
+			Item "The Razorback"
+
+			AddCond
+			{
+				Index 4
+				Duration 0.75
+			}
+
+			CharacterAttributes
+			{
+				"move speed penalty" 0.6
+				"head scale" 0.65
+				"damage force reduction" 0.6
+				"airblast vulnerability multiplier" 0.6
+				"override footstep sound set" 6
+			}
+
+			ItemAttributes
+			{
+				ItemName "The AWPer Hand"
+				"damage bonus" 2
+			}
+
+			ItemAttributes
+			{
+				ItemName "TF_WEAPON_CLUB"
+				"damage bonus" 1.5
+			}
+		}
+
         //// GIANTS ////
 
         T_TFBot_Giant_Engineer_Widowmaker
@@ -470,6 +1027,41 @@ WaveSchedule
                 "voice pitch scale" 0.2
             }
         }
+		T_TFBot_Giant_Sniper_Armored
+		{
+			Name "Mutated Armored Sharpshooter"
+			Class Sniper
+			ClassIcon sniper_armored
+			Skill Expert
+			Health 4000
+			Attributes MiniBoss
+			ExtAttr IgnoreNPC
+			Action Sniper
+
+			Item "The AWPer Hand"
+			Item "The Razorback"
+
+			CharacterAttributes
+			{
+				"move speed penalty" 0.7
+				"head scale" 0.65
+				"damage force reduction" 0.6
+				"airblast vulnerability multiplier" 0.6
+				"override footstep sound set" 6
+			}
+
+			ItemAttributes
+			{
+				ItemName "The AWPer Hand"
+				"damage bonus" 2
+			}
+
+			ItemAttributes
+			{
+				ItemName "TF_WEAPON_CLUB"
+				"damage bonus" 1.5
+			}
+		}
 
         //// COMMONS ////
 
@@ -495,7 +1087,6 @@ WaveSchedule
                 "voice pitch scale" 0.2
             }
         }
-
         T_TFBot_Demoman_LochnLoad
         {
             Name "Fallen Grenadier"
@@ -508,6 +1099,50 @@ WaveSchedule
             Item "The Juggernaut Jacket"
             Item "Blast Blocker"
         }
+		T_TFBot_Scout_Bonch
+		{
+			Name "Fallen Bonch Scout"
+			Class Scout
+			Skill Easy
+			WeaponRestrictions PrimaryOnly
+			Action Mobber
+
+			Item "Bonk! Atomic Punch"
+
+            Item "Bonk Helm"
+
+			ItemAttributes
+			{
+				ItemName "Bonk! Atomic Punch"
+
+				"effect cond override" 29
+				"mult effect duration" 3
+			}
+		}
+		T_TFBot_Soldier_Bazooka
+		{
+			Name "Fallen Trash Cannon"
+			Class Soldier
+			Skill Hard
+			WeaponRestrictions PrimaryOnly
+			Action Mobber
+
+			Item "The Beggar's Bazooka"
+
+			Item "The Kringle Collection"
+            Item "The Captain's Cocktails"
+
+			ItemAttributes
+			{
+				ItemName "The Beggar's Bazooka"
+
+				"faster reload rate" 0.6
+				"reload time increased hidden" 1
+
+				"can overload" 0
+				"auto fires full clip" 1
+			}
+		}
     }
 
     // MISSION BOTS ////
@@ -601,6 +1236,7 @@ WaveSchedule
 
         //// PHASE 1 ////
 
+		// Subwave 1
         WaveSpawn // 2 GSoldiers and 6 Quick-Fix Medics
         {
             Name "Subwave1_GSoldier"
@@ -721,11 +1357,11 @@ WaveSchedule
             }
         }
 
-        //// PHASE 2 (Timer) ////
+        //// TIMER TUTORIAL ////
 
         WaveSpawn // Timer Intro
         {
-            Name "Subwave2_TimerIntro"
+            Name "TimerIntro"
             WaitForAllDead "Subwave1_GEngineer"
             WaitBeforeStarting 5
 
@@ -735,5 +1371,244 @@ WaveSchedule
                 Action Trigger
             }
         }
+
+		WaveSpawn // Tutorial Tank
+		{
+			Name "TutorialTank"
+			TotalCount 1
+			MaxActive 1
+			SpawnCount 1
+			WaitBeforeStarting 0
+			WaitBetweenSpawns 0
+			TotalCurrency 0
+
+			FirstSpawnWarningSound "mvm/mvm_tank_start.wav"
+			LastSpawnWarningSound "mvm/mvm_tele_deliver.wav"
+
+			StartDisabled 1
+
+			Tank
+			{
+				Name "tankboss"
+				Health 7000
+				Speed 0
+				StartingPathTrackNode "tank_path_tutorial_1"
+
+				SpawnTemplate "TimerTankTutorialPT"
+			}
+		}
+
+		WaveSpawn
+		{
+			Name "TutorialComplete"
+			WaitForAllDead "TutorialTank"
+
+			FirstSpawnOutput
+			{
+				Target "TimerTutorialCompleteRelay"
+				Action Trigger
+			}
+		}
+
+		//// PHASE 2 ////
+
+		// Subwave 2
+		WaveSpawn // 1 GRapid Demo (Timer Bot)
+		{
+			Name "Subwave2_GRapidDemo"
+			WaitForAllDead "TutorialTank"
+			Where spawnbot_scattered
+			TotalCount 1
+			MaxActive 1
+			SpawnCount 1
+			WaitBeforeStarting 0
+			WaitBetweenSpawns 0
+			TotalCurrency 50
+
+			TFBot
+			{
+				Name "Mutated Demolitionist"
+				Template T_TFBot_Giant_Demoman
+				Action Mobber
+
+				SpawnTemplate "TimerBotPT_60Seconds"
+
+				CharacterAttributes
+                {
+                    "attach particle effect" "3043"
+                }
+			}
+		}
+
+		WaveSpawn // 8 GRapid Demos
+		{
+			Name "Subwave2_GRapidDemo2"
+			WaitForAllSpawned "Subwave2_GRapidDemo"
+			Where spawnbot
+			TotalCount 8
+			MaxActive 8
+			SpawnCount 2
+			WaitBeforeStarting 0
+			WaitBetweenSpawns 12
+			TotalCurrency 200
+
+			TFBot
+			{
+				Name "Mutated Demolitionist"
+				Template T_TFBot_Giant_Demoman
+				Action Mobber
+			}
+		}
+		WaveSpawn // 50 Bonch Scouts
+		{
+			Name "Subwave2_BonchScouts"
+			WaitForAllSpawned "Subwave2_GRapidDemo"
+			Where spawnbot
+			Where spawnbot_scattered
+			TotalCount 50
+			MaxActive 20
+			SpawnCount 1
+			WaitBeforeStarting 2
+			WaitBetweenSpawns 1.2
+			TotalCurrency 50
+
+			TFBot
+			{
+				Template T_TFBot_Scout_Bonch
+			}
+		}
+
+		// Subwave 3
+		WaveSpawn // 2 Tanks
+		{
+			Name "Subwave3_Tank"
+			WaitForAllDead "Subwave2_GRapidDemo2"
+			TotalCount 2
+			MaxActive 2
+			SpawnCount 2
+			WaitBeforeStarting 0
+			WaitBetweenSpawns 20
+			TotalCurrency 200
+
+			Tank
+			{
+				Name "tankboss"
+				Health 15000
+				Speed 75
+				StartingPathTrackNode "tank_path_1"
+
+				SpawnTemplate "TimerTankPT"
+
+				OnBombDroppedOutput
+                {
+                    Target boss_deploy_relay
+                    Action Trigger
+                }
+			}
+		}
+
+		WaveSpawn // 3 GHeavies
+		{
+			Name "Subwave3_GHeavy"
+			WaitForAllSpawned "Subwave3_Tank"
+			Where spawnbot
+			TotalCount 3
+			MaxActive 3
+			SpawnCount 1
+			WaitBeforeStarting 0
+			WaitBetweenSpawns 25
+			TotalCurrency 250
+
+			TFBot
+			{
+				Name "Mutated Minigunner"
+				Template T_TFBot_Giant_Heavyweapons
+				Action Mobber
+			}
+		}
+		WaveSpawn // 48 Bazooka Soldiers
+		{
+			Name "Subwave3_BazookaSoldiers"
+			WaitForAllSpawned "Subwave3_Tank"
+			Where spawnbot_scattered
+			TotalCount 48
+			MaxActive 12
+			SpawnCount 3
+			WaitBeforeStarting 4
+			WaitBetweenSpawns 6
+			TotalCurrency 200
+
+			TFBot
+			{
+				Template T_TFBot_Soldier_Bazooka
+			}
+		}
+
+		WaveSpawn // Drop Pod
+		{
+			Name "Subwave3_DropPod"
+			WaitForAllDead "Subwave3_Tank"
+
+			FirstSpawnOutput
+			{
+				Target "DropPodPT_3"
+				Action ForceSpawn
+			}
+		}
+		WaveSpawn // Sniper War Machine
+		{
+			Name "Subwave3_SniperWarMachine"
+			WaitForAllSpawned "Subwave3_DropPod"
+			Where spawnbot
+			TotalCount 1
+			MaxActive 1
+			SpawnCount 1
+			WaitBeforeStarting 7.85
+			WaitBetweenSpawns 0
+			TotalCurrency 100
+
+			FirstSpawnWarningSound "mvm/giant_heavy/giant_heavy_entrance.wav"
+
+			TFBot
+			{
+				Template T_TFBot_Miniboss_Sniper_WarMachine
+
+				SpawnTemplate "TimerBotPT_60Seconds"
+
+				FireInput
+				{
+					Target "!self"
+					Action $SetLocalOrigin
+					Param "307 621 -135"
+					Delay 0
+					Repeats 1
+				}
+			}
+		}
+
+		WaveSpawn // 2 GArmored Snipers (Timer Bot)
+		{
+			Name "Subwave3_GArmoredSniper"
+			WaitForAllSpawned "Subwave3_DropPod"
+			Where spawnbot_scattered
+			TotalCount 2
+			MaxActive 2
+			SpawnCount 1
+			WaitBeforeStarting 2
+			WaitBetweenSpawns 0
+			TotalCurrency 100
+
+			TFBot
+			{
+				Template T_TFBot_Giant_Sniper_Armored
+
+				SpawnTemplate "TimerBotPT_15Seconds"
+
+				CharacterAttributes
+                {
+                    "attach particle effect" "3043"
+                }
+			}
+		}
     }
 }

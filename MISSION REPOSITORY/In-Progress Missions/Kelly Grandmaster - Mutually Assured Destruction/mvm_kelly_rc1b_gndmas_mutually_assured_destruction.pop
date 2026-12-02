@@ -147,6 +147,15 @@ WaveSchedule
 		//// KING TANK WEAPONS ////
 
 		// Rocketpod Attacks
+		"KingTankRapid"
+		{
+			OriginalItemName "TF_WEAPON_ROCKETLAUNCHER"
+
+			"projectile speed decreased" 0.65
+
+			"custom weapon fire sound" "MVM.GiantSoldierRocketShootCrit"
+			"custom projectile model" "models/bots/boss_bot/combat_tank_mk2/mk2_rocket_dumbfire.mdl"
+		}
 		"KingTankBurst"
 		{
 			OriginalItemName "TF_WEAPON_ROCKETLAUNCHER"
@@ -314,27 +323,6 @@ WaveSchedule
 				Param "
 						NetProps.SetPropString(Entities.FindByClassname(null, `tf_objective_resource`), `m_iszMvMPopfileName`, `(Grandmaster) Mutually Assured Destruction`)
 
-						PrecacheSound(`misc/halloween/strongman_fast_impact_01.wav`)
-						PrecacheSound(`items/cart_explode_trigger.wav`)
-						PrecacheSound(`misc/halloween/spell_teleport.wav`)
-						PrecacheSound(`mvm/mvm_tank_deploy.wav`)
-						PrecacheSound(`mvm/mvm_tank_horn.wav`)
-						PrecacheSound(`ambient/explosions/explode_1.wav`)
-						PrecacheSound(`ambient/explosions/explode_2.wav`)
-						PrecacheSound(`npc/dog/dog_rollover_servos1.wav`)
-						PrecacheSound(`npc/dog/dog_scared1.wav`)
-						PrecacheSound(`npc/dog/dog_angry2.wav`)
-						PrecacheSound(`npc/dog/dog_on_dropship.wav`)
-						PrecacheSound(`mvm/mvm_tele_deliver.wav`)
-						PrecacheSound(`mvm/mvm_tele_activate.wav`)
-						PrecacheSound(`weapons/cow_mangler_explosion_charge_02.wav`)
-						PrecacheSound(`vehicles/crane/crane_creak1.wav`)
-						PrecacheSound(`mvm/mvm_deploy_giant.wav`)
-						PrecacheSound(`ui/rd_2base_alarm.wav`)
-						PrecacheSound(`misc/rd_finale_beep01.wav`)
-						PrecacheSound(`ambient/explosions/explode_1.wav`)
-						PrecacheSound(`ambient/explosions/explode_2.wav`)
-
                         Convars.SetValue(`tf_playergib`, 0)
 
 						EntFire(`saucer`, `Kill`)
@@ -416,6 +404,36 @@ WaveSchedule
 								}
 							}
 						}
+					  "
+			}
+			OnSpawnOutput
+			{
+				Target BigNet
+				Action RunScriptCode
+				Param "
+						PrecacheSound(`misc/halloween/strongman_fast_impact_01.wav`)
+						PrecacheSound(`items/cart_explode_trigger.wav`)
+						PrecacheSound(`misc/halloween/spell_teleport.wav`)
+						PrecacheSound(`mvm/mvm_tank_deploy.wav`)
+						PrecacheSound(`mvm/mvm_tank_horn.wav`)
+						PrecacheSound(`ambient/explosions/explode_1.wav`)
+						PrecacheSound(`ambient/explosions/explode_2.wav`)
+						PrecacheSound(`npc/dog/dog_rollover_servos1.wav`)
+						PrecacheSound(`npc/dog/dog_scared1.wav`)
+						PrecacheSound(`npc/dog/dog_angry2.wav`)
+						PrecacheSound(`npc/dog/dog_on_dropship.wav`)
+						PrecacheSound(`mvm/mvm_tele_deliver.wav`)
+						PrecacheSound(`mvm/mvm_tele_activate.wav`)
+						PrecacheSound(`weapons/cow_mangler_explosion_charge_02.wav`)
+						PrecacheSound(`vehicles/crane/crane_creak1.wav`)
+						PrecacheSound(`mvm/mvm_deploy_giant.wav`)
+						PrecacheSound(`ui/rd_2base_alarm.wav`)
+						PrecacheSound(`misc/rd_finale_beep01.wav`)
+						PrecacheSound(`ambient/explosions/explode_1.wav`)
+						PrecacheSound(`ambient/explosions/explode_2.wav`)
+						PrecacheSound(`mvm/giant_pyro/giant_pyro_flamethrower_start.wav`)
+						PrecacheSound(`mvm/giant_pyro/giant_pyro_flamethrower_loop.wav`)
+						PrecacheSound(`weapons/flame_thrower_end.wav`)
 					  "
 			}
 
@@ -2132,56 +2150,75 @@ WaveSchedule
 
 			// King Tank Attack Logic
 
+			// PHASE 1
+
+			// Rocket Attack Pool
 			logic_relay
 			{
-				"targetname" "KingTankAttackInit"
+				"targetname" "KingTankPhase1RocketAttackPoolRelay"
 
-				"OnTrigger" "KingTankPhase1AttackPoolRelay,Trigger,,0,-1"
-				"OnTrigger" "KingTankPhase2AttackPoolRelay,Trigger,,0,-1"
-				"OnTrigger" "KingTankPhase3AttackPoolRelay,Trigger,,0,-1"
-
-				"spawnflags" "2"
-			}
-
-			logic_relay
-			{
-				"targetname" "KingTankPhase1AttackPoolRelay"
-
-				"OnTrigger" "KingTankPhase1AttackPool,PickRandomShuffle,,0,-1"
+				"OnTrigger" "KingTankPhase1RocketAttackPool,PickRandomShuffle,,0,-1"
 
 				"spawnflags" "2"
 			}
 			logic_case
 			{
-				"targetname" "KingTankPhase1AttackPool"
+				"targetname" "KingTankPhase1RocketAttackPool"
+
+				"OnCase01" "KingTankRapidMainWeaponRelay,Trigger,,0,-1"
+				"OnCase02" "KingTankRapidMainWeaponRelay,Trigger,,5,-1"
+				"OnCase03" "KingTankBurstMainWeaponRelay,Trigger,,0,-1"
+				"OnCase04" "KingTankBurstMainWeaponRelay,Trigger,,5,-1"
 			}
 
+			// Dragon Fury Attack Pool
 			logic_relay
 			{
-				"targetname" "KingTankPhase2AttackPoolRelay"
+				"targetname" "KingTankPhase1DragonFuryAttackPoolRelay"
 
-				"OnTrigger" "KingTankPhase2AttackPool,PickRandomShuffle,,0,-1"
+				"OnTrigger" "KingTankPhase1DragonFuryAttackPool,PickRandomShuffle,,0,-1"
 
 				"spawnflags" "2"
-				"startdisabled" "1"
 			}
 			logic_case
 			{
-				"targetname" "KingTankPhase2AttackPool"
+				"targetname" "KingTankPhase1DragonFuryAttackPool"
+
+				"OnCase01" "KingTankFireballAttackRelay,Trigger,,5,-1"
+				"OnCase02" "KingTankFireballAttackRelay,Trigger,,10,-1"
+				"OnCase03" "KingTankFlamethrowerAttackRelay,Trigger,,5,-1"
+				"OnCase04" "KingTankFlamethrowerAttackRelay,Trigger,,10,-1"
 			}
 
+			// Railgun Attack Pool
 			logic_relay
 			{
-				"targetname" "KingTankPhase3AttackPoolRelay"
+				"targetname" "KingTankPhase1RailgunAttackPoolRelay"
 
-				"OnTrigger" "KingTankPhase3AttackPool,PickRandomShuffle,,0,-1"
+				"OnTrigger" "KingTankPhase1RailgunAttackPool,PickRandomShuffle,,0,-1"
 
 				"spawnflags" "2"
-				"startdisabled" "1"
 			}
 			logic_case
 			{
-				"targetname" "KingTankPhase3AttackPool"
+				"targetname" "KingTankPhase1RailgunAttackPool"
+
+				"OnCase01" "KingTankOrbAttackRelay,Trigger,,10,-1"
+				"OnCase02" "KingTankOrbAttackRelay,Trigger,,15,-1"
+			}
+
+			// Cannon Attack Pool
+			logic_relay
+			{
+				"targetname" "KingTankPhase1CannonAttackPoolRelay"
+
+				"OnTrigger" "KingTankPhase1CannonAttackPool,PickRandomShuffle,,0,-1"
+
+				"spawnflags" "2"
+			}
+			logic_case
+			{
+				"targetname" "KingTankPhase1CannonAttackPool"
 			}
 
 			env_entity_maker
@@ -2299,6 +2336,11 @@ WaveSchedule
 				"OnTrigger" "BigNetRunScriptCodeTankExt.SetValueOverrides({COMBATTANK_MAX_RANGE = 1800})5-1"
 				"OnTrigger" "BenedictGrandTank,SetSpeed,50,5,1"
 				"OnTrigger" "FinalBossPhase1Relay,Trigger,,5,-1"
+
+				"OnTrigger" "KingTankBurstMainWeaponRelay,Trigger,,5,-1"
+				"OnTrigger" "KingTankPhase1DragonFuryAttackPoolRelay,Trigger,,5,-1"
+				"OnTrigger" "KingTankPhase1RailgunAttackPoolRelay,Trigger,,5,-1"
+				"OnTrigger" "KingTankPhase1CannonAttackPoolRelay,Trigger,,5,-1"
 			}
 
 			info_particle_system
@@ -2449,10 +2491,37 @@ WaveSchedule
 			
 			// ROCKETPOD ATTACKS //
 
+			// Rapid
+			logic_relay
+			{
+				"targetname" "KingTankRapidMainWeaponRelay"
+
+				"OnTrigger" "tf_gamerules,PlayVO,vehicles/tank_readyfire1.wav,0,-1"
+				"OnTrigger" "BigNetRunScriptCodeTankExt.SetValueOverrides({COMBATTANK_MAX_RANGE = 1})0-1"
+
+				"OnTrigger" "MainWeapon,$RemoveOutput,$OnFire,0,-1"
+
+				"OnTrigger" "MainWeapon,AddOutput,$weaponname KingTankRapid,0,-1"
+				"OnTrigger" "MainWeapon,AddOutput,Crits 1,0,-1"
+
+				"OnTrigger" "combattank_target,Kill,,0,-1"
+
+				"OnTrigger" "BigNetRunScriptCodeTankExt.SetValueOverrides({COMBATTANK_ROCKETPOD_FIRE_DELAY = 0.4})0.1-1"
+				"OnTrigger" "BigNetRunScriptCodeTankExt.SetValueOverrides({COMBATTANK_ROCKETPOD_RELOAD_DELAY = 0.001})0.1-1"
+				"OnTrigger" "BigNetRunScriptCodeTankExt.SetValueOverrides({COMBATTANK_ROTATE_SPEED_DEFAULT = 0.8})0.1-1"
+
+				"OnTrigger" "BigNetRunScriptCodeTankExt.SetValueOverrides({COMBATTANK_MAX_RANGE = 1800})2-1"
+
+				"OnTrigger" "KingTankPhase1RocketAttackPoolRelay,Trigger,,10,-1"
+			}
+
 			// Burst
 			logic_relay
 			{
 				"targetname" "KingTankBurstMainWeaponRelay"
+
+				"OnTrigger" "tf_gamerules,PlayVO,vehicles/tank_readyfire1.wav,0,-1"
+				"OnTrigger" "BigNetRunScriptCodeTankExt.SetValueOverrides({COMBATTANK_MAX_RANGE = 1})0-1"
 
 				"OnTrigger" "MainWeapon,$RemoveOutput,$OnFire,0,-1"
 
@@ -2464,6 +2533,10 @@ WaveSchedule
 				"OnTrigger" "BigNetRunScriptCodeTankExt.SetValueOverrides({COMBATTANK_ROCKETPOD_FIRE_DELAY = 0.16})0.1-1"
 				"OnTrigger" "BigNetRunScriptCodeTankExt.SetValueOverrides({COMBATTANK_ROCKETPOD_RELOAD_DELAY = 0.32})0.1-1"
 				"OnTrigger" "BigNetRunScriptCodeTankExt.SetValueOverrides({COMBATTANK_ROTATE_SPEED_DEFAULT = 0.8})0.1-1"
+
+				"OnTrigger" "BigNetRunScriptCodeTankExt.SetValueOverrides({COMBATTANK_MAX_RANGE = 1800})2-1"
+
+				"OnTrigger" "KingTankPhase1RocketAttackPoolRelay,Trigger,,10,-1"
 			}
 
 			// Nuker
@@ -2519,6 +2592,7 @@ WaveSchedule
 
 			// CANNON ATTACKS //
 
+			// Airburst Rocket Attack
 			tf_point_weapon_mimic
 			{
 				"targetname" "KingTankCannonRocketWeapon"
@@ -2536,28 +2610,34 @@ WaveSchedule
 				"$autoparent" "1"
 			}
 
+			// Support Call-in Attack
+
 			// FURY ATTACKS //
 
-			// Basic Fireball Attack
+			// Fireball Attack
 			logic_relay
 			{
-				"targetname" "DragonFuryBasicAttackRelay"
+				"targetname" "KingTankFireballAttackRelay"
 
-				"OnTrigger" "KingTankDragonFuryLeftUpperWeapon,FireOnce,,0.015,-1"
-				"OnTrigger" "KingTankDragonFuryRightUpperWeapon,FireOnce,,0.015,-1"
-				"OnTrigger" "KingTankDragonFuryLeftLowerWeapon,FireOnce,,0.5,-1"
-				"OnTrigger" "KingTankDragonFuryRightLowerWeapon,FireOnce,,0.5-1"
+				"OnTrigger" "BigNetRunScriptCodeEmitSoundEx({sound_name = `player/flame_out.wav`, channel = 6, pitch = 75})0-1"
+				"OnTrigger" "BigNetRunScriptCodeEmitSoundEx({sound_name = `player/flame_out.wav`, channel = 6, pitch = 75})0-1"
 
-				"OnTrigger" "KingTankDragonFuryLeftUpperWeapon,FireOnce,,1.5,-1"
-				"OnTrigger" "KingTankDragonFuryRightUpperWeapon,FireOnce,,1.5,-1"
-				"OnTrigger" "KingTankDragonFuryLeftLowerWeapon,FireOnce,,2,-1"
-				"OnTrigger" "KingTankDragonFuryRightLowerWeapon,FireOnce,,2,-1"
+				"OnTrigger" "KingTankDragonFuryLeftUpperWeapon,FireOnce,,2,-1"
+				"OnTrigger" "KingTankDragonFuryRightUpperWeapon,FireOnce,,2,-1"
+				"OnTrigger" "KingTankDragonFuryLeftLowerWeapon,FireOnce,,2.5,-1"
+				"OnTrigger" "KingTankDragonFuryRightLowerWeapon,FireOnce,,2.5-1"
 
-				"OnTrigger" "KingTankDragonFuryLeftUpperWeapon,FireOnce,,3,-1"
-				"OnTrigger" "KingTankDragonFuryRightUpperWeapon,FireOnce,,3,-1"
+				"OnTrigger" "KingTankDragonFuryLeftUpperWeapon,FireOnce,,3.5,-1"
+				"OnTrigger" "KingTankDragonFuryRightUpperWeapon,FireOnce,,3.5,-1"
+				"OnTrigger" "KingTankDragonFuryLeftLowerWeapon,FireOnce,,4,-1"
+				"OnTrigger" "KingTankDragonFuryRightLowerWeapon,FireOnce,,4,-1"
 
-				"OnTrigger" "KingTankDragonFuryLeftLowerWeapon,FireOnce,,3.5,-1"
-				"OnTrigger" "KingTankDragonFuryRightLowerWeapon,FireOnce,,3.5,-1"
+				"OnTrigger" "KingTankDragonFuryLeftUpperWeapon,FireOnce,,5,-1"
+				"OnTrigger" "KingTankDragonFuryRightUpperWeapon,FireOnce,,5,-1"
+				"OnTrigger" "KingTankDragonFuryLeftLowerWeapon,FireOnce,,5.5,-1"
+				"OnTrigger" "KingTankDragonFuryRightLowerWeapon,FireOnce,,5.5,-1"
+
+				"OnTrigger" "KingTankPhase1DragonFuryAttackPoolRelay,Trigger,,8.5,-1"
 			}
 
 			tf_point_weapon_mimic
@@ -2589,34 +2669,45 @@ WaveSchedule
 			// Flamethrower Attack
 			logic_relay
 			{
-				"targetname" "FlamethrowerAttackRelay"
+				"targetname" "KingTankFlamethrowerAttackRelay"
 
-				"OnTrigger" "tf_gamerules,PlayVO,weapons/flame_thrower_start.wav,0,-1"
+				"OnTrigger" "BigNetRunScriptCodeEmitSoundEx({sound_name = `player/flame_out.wav`, channel = 6, pitch = 75})0-1"
+				"OnTrigger" "BigNetRunScriptCodeEmitSoundEx({sound_name = `player/flame_out.wav`, channel = 6, pitch = 75})0-1"
 
-				"OnTrigger" "KingTankFlamethrowerLeftUpperParticle,Start,,0,-1"
-				"OnTrigger" "KingTankFlamethrowerRightUpperParticle,Start,,0,-1"
-				"OnTrigger" "KingTankFlamethrowerLeftLowerParticle,Start,,0,-1"
-				"OnTrigger" "KingTankFlamethrowerRightLowerParticle,Start,,0,-1"
+				"OnTrigger" "KingTankDragonFuryLeftRunScriptCodeEmitSoundEx({sound_name = `mvm/giant_pyro/giant_pyro_flamethrower_start.wav`, channel = 6, sound_level = 75, entity = self})2-1"
+				"OnTrigger" "KingTankDragonFuryRightRunScriptCodeEmitSoundEx({sound_name = `mvm/giant_pyro/giant_pyro_flamethrower_start.wav`, channel = 6, sound_level = 75, entity = self})2-1"
 
-				"OnTrigger" "KingTankFlamethrowerLeftUpperWeapon,$StartFiring,,0,-1"
-				"OnTrigger" "KingTankFlamethrowerRightUpperWeapon,$StartFiring,,0,-1"
-				"OnTrigger" "KingTankFlamethrowerLeftLowerWeapon,$StartFiring,,0,-1"
-				"OnTrigger" "KingTankFlamethrowerRightLowerWeapon,$StartFiring,,0,-1"
+				"OnTrigger" "KingTankFlamethrowerLeftUpperParticle,Start,,2,-1"
+				"OnTrigger" "KingTankFlamethrowerRightUpperParticle,Start,,2,-1"
+				"OnTrigger" "KingTankFlamethrowerLeftLowerParticle,Start,,2,-1"
+				"OnTrigger" "KingTankFlamethrowerRightLowerParticle,Start,,2,-1"
 
-				"OnTrigger" "tf_gamerules,PlayVO,weapons/flame_thrower_loop.wav,3.55,-1"
+				"OnTrigger" "KingTankFlamethrowerLeftUpperWeapon,$StartFiring,,2,-1"
+				"OnTrigger" "KingTankFlamethrowerRightUpperWeapon,$StartFiring,,2,-1"
+				"OnTrigger" "KingTankFlamethrowerLeftLowerWeapon,$StartFiring,,2,-1"
+				"OnTrigger" "KingTankFlamethrowerRightLowerWeapon,$StartFiring,,2,-1"
 
-				"OnTrigger" "tf_gamerules,$StopVO,weapons/flame_thrower_loop.wav,5,-1"
-				"OnTrigger" "tf_gamerules,PlayVO,weapons/flame_thrower_end.wav,5,-1"
+				"OnTrigger" "KingTankDragonFuryLeftRunScriptCodeEmitSoundEx({sound_name = `mvm/giant_pyro/giant_pyro_flamethrower_start.wav`, channel = 6, sound_level = 75, entity = self, flags = 4})3.7-1"
+				"OnTrigger" "KingTankDragonFuryRightRunScriptCodeEmitSoundEx({sound_name = `mvm/giant_pyro/giant_pyro_flamethrower_start.wav`, channel = 6, sound_level = 75, entity = self, flags = 4})3.7-1"
+				"OnTrigger" "KingTankDragonFuryLeftRunScriptCodeEmitSoundEx({sound_name = `mvm/giant_pyro/giant_pyro_flamethrower_loop.wav`, channel = 6, sound_level = 75, entity = self})3.7-1"
+				"OnTrigger" "KingTankDragonFuryRightRunScriptCodeEmitSoundEx({sound_name = `mvm/giant_pyro/giant_pyro_flamethrower_loop.wav`, channel = 6, sound_level = 75, entity = self})3.7-1"
 
-				"OnTrigger" "KingTankFlamethrowerLeftUpperParticle,Stop,,5,-1"
-				"OnTrigger" "KingTankFlamethrowerRightUpperParticle,Stop,,5,-1"
-				"OnTrigger" "KingTankFlamethrowerLeftLowerParticle,Stop,,5,-1"
-				"OnTrigger" "KingTankFlamethrowerRightLowerParticle,Stop,,5,-1"
+				"OnTrigger" "KingTankDragonFuryLeftRunScriptCodeEmitSoundEx({sound_name = `mvm/giant_pyro/giant_pyro_flamethrower_loop.wav`, channel = 6, sound_level = 75, entity = self, flags = 4})7-1"
+				"OnTrigger" "KingTankDragonFuryRightRunScriptCodeEmitSoundEx({sound_name = `mvm/giant_pyro/giant_pyro_flamethrower_loop.wav`, channel = 6, sound_level = 75, entity = self, flags = 4})7-1"
+				"OnTrigger" "KingTankDragonFuryLeftRunScriptCodeEmitSoundEx({sound_name = `weapons/flame_thrower_end.wav`, channel = 6, sound_level = 75, entity = self})7-1"
+				"OnTrigger" "KingTankDragonFuryRightRunScriptCodeEmitSoundEx({sound_name = `weapons/flame_thrower_end.wav`, channel = 6, sound_level = 75, entity = self})7-1"
 
-				"OnTrigger" "KingTankFlamethrowerLeftUpperWeapon,$StopFiring,,5,-1"
-				"OnTrigger" "KingTankFlamethrowerRightUpperWeapon,$StopFiring,,5,-1"
-				"OnTrigger" "KingTankFlamethrowerLeftLowerWeapon,$StopFiring,,5,-1"
-				"OnTrigger" "KingTankFlamethrowerRightLowerWeapon,$StopFiring,,5,-1"
+				"OnTrigger" "KingTankFlamethrowerLeftUpperParticle,Stop,,7,-1"
+				"OnTrigger" "KingTankFlamethrowerRightUpperParticle,Stop,,7,-1"
+				"OnTrigger" "KingTankFlamethrowerLeftLowerParticle,Stop,,7,-1"
+				"OnTrigger" "KingTankFlamethrowerRightLowerParticle,Stop,,7,-1"
+
+				"OnTrigger" "KingTankFlamethrowerLeftUpperWeapon,$StopFiring,,7,-1"
+				"OnTrigger" "KingTankFlamethrowerRightUpperWeapon,$StopFiring,,7,-1"
+				"OnTrigger" "KingTankFlamethrowerLeftLowerWeapon,$StopFiring,,7,-1"
+				"OnTrigger" "KingTankFlamethrowerRightLowerWeapon,$StopFiring,,7,-1"
+
+				"OnTrigger" "KingTankPhase1DragonFuryAttackPoolRelay,Trigger,,10,-1"
 			}
 
 			tf_point_weapon_mimic
@@ -2695,7 +2786,7 @@ WaveSchedule
 			// Orb Blaster Attack
 			logic_relay
 			{
-				"targetname" "RailgunOrbAttackRelay"
+				"targetname" "KingTankOrbAttackRelay"
 
 				"OnTrigger" "KingTankRailgunRightRotator,Start,,0,-1"
 				"OnTrigger" "KingTankRailgunLeftRotator,Start,,0,-1"
@@ -3299,7 +3390,7 @@ WaveSchedule
 			{
 				"targetname" "RailgunOrbRelay"
 
-				"OnTrigger" "ElectricFieldIndicatorRunScriptCodeEmitSoundEx({sound_name = `weapons/cow_mangler_explosion_charge_02.wav`, channel = 6, sound_level = 90, origin = self.GetOrigin() + Vector(0, 0, 40)})0-1"
+				"OnTrigger" "RailgunOrbBubbleRunScriptCodeEmitSoundEx({sound_name = `weapons/cow_mangler_explosion_charge_02.wav`, channel = 6, sound_level = 90, origin = self.GetOrigin() + Vector(0, 0, 40)})0-1"
 
 				"OnTrigger" "RailgunOrbParticle,Start,,0,-1"
 				"OnTrigger" "RailgunOrbBubble,Enable,,0,-1"
@@ -8514,38 +8605,6 @@ WaveSchedule
 				IsCrit 1
 				StartingPathTrackNode "tank_path_king_1"
 				SpawnTemplate "CombatTankFinalBossPT"
-			}
-		}
-
-		WaveSpawn
-		{
-			Name "Wave7_Jimothy"
-			Where spawnbot_aerial
-			Support 1
-			TotalCount 20
-			MaxActive 20
-			SpawnCount 1
-			WaitBeforeStarting 2
-			WaitBetweenSpawns 0
-			TotalCurrency 20
-
-			TFBot
-			{
-				Class Soldier
-				Skill Expert
-				Health 100000
-				Attributes HoldFireUntilFullReload
-				Action Mobber
-
-				AddCond
-				{
-					Index 43
-				}
-
-				CharacterAttributes
-				{
-					"cancel falling damage" 1
-				}
 			}
 		}
 	}
