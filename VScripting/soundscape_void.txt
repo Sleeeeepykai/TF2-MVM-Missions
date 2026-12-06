@@ -59,21 +59,85 @@
 }
 
 
+
 function tallyMissionsByMap() {
-  // ID of the spreadsheet containing the source data
-  const SOURCE_SPREADSHEET_ID = "PASTE_SOURCE_SPREADSHEET_ID_HERE";
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
 
-  const SOURCE_SHEET_NAME = "Travel Guide Main Content";
-  const OUTPUT_SHEET_NAME = "Mission Tally";
+  const source = ss.getSheetByName(
+    "Travel Guide Main Content"
+  );
 
-  const sourceSpreadsheet =
-    SpreadsheetApp.openById(SOURCE_SPREADSHEET_ID);
+  const tally = ss.getSheetByName(
+    "Travel Guide Main Content Tally"
+  );
 
-  const sourceSheet =
-    sourceSpreadsheet.getSheetByName(SOURCE_SHEET_NAME);
+  if (!source || !tally) {
+    throw new Error("Could not find one or both sheets.");
+  }
 
-  if (!sourceSheet) {
-    throw new Error("Source sheet not found!");
+  const lastRow = source.getLastRow();
+
+  // Read columns A and K, starting at row 5
+  const data = source.getRange(
+    5, 1, lastRow - 4, 11
+  ).getValues();
+
+  const results = [];
+
+  let currentMap = null;
+  let missionCount = 0;
+
+  for (let i = 0; i < data.length; i++) {
+
+    const mapName = data[i][0];     // Column A
+    const missionName = data[i][10]; // Column K
+
+    // A non-empty Column A starts a new map
+    if (mapName !== "") {
+
+      // Save the previous map
+      if (currentMap !== null) {
+        results.push([currentMap, missionCount]);
+      }
+
+      currentMap = mapName;
+      missionCount = 0;
+    }
+
+    // Count each mission listed in Column K
+    if (currentMap !== null && missionName !== "") {
+      missionCount++;
+    }
+  }
+
+  // Save the final map
+  if (currentMap !== null) {
+    results.push([currentMap, missionCount]);
+  }
+
+  // Clear previous tally results, preserving headers
+  const outputLastRow = tally.getMaxRows();
+
+  if (outputLastRow > 1) {
+    tally.getRange(
+      2, 9, outputLastRow - 1, 2
+    ).clearContent();
+  }
+
+  // Write results into Columns I and J
+  if (results.length > 0) {
+    tally.getRange(
+      2, 9, results.length, 2
+    ).setValues(results);
+  }
+
+  SpreadsheetApp.flush();
+
+  Logger.log(
+    "Successfully tallied " + results.length + " maps."
+  );
+}
+
   }
 
   const data = sourceSheet.getDataRange().getValues();
