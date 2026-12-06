@@ -137,6 +137,36 @@ WaveSchedule
 			"custom kill icon" "megaton"
 		}
 
+		"RocketGloveWeapon"
+		{
+			OriginalItemName "TF_WEAPON_ROCKETLAUNCHER"
+
+			"damage penalty" 0.975
+			"no damage falloff" 1
+
+			"add damage type" 128
+			"remove damage type" 64
+
+			"blast radius decreased" 0.2
+			"projectile speed decreased" 0.65
+
+			"mod projectile heat seek power" 360
+			"mod projectile heat aim error" 360
+			"mod projectile heat aim time" 0.05
+			"mod projectile heat no predict target speed" 1
+
+			"fire input on kill" "@c@!activator^FireUser2"
+
+			"custom projectile model" "models/props_halloween/hwn_spell_boxing_glove.mdl"
+			"custom weapon fire sound" "Weapon_BoxingGloves.Miss"
+			"mult projectile scale" 1.5
+			"custom projectile size" 0.5
+			"custom impact sound" "Weapon_BoxingGloves.HitWorld"
+			"explosion particle" "mvm_soldier_shockwave"
+
+			"custom kill icon" "gloves"
+		}
+
 		// Cosmetics
 
 		"Oppressor Rocket Module"
@@ -478,6 +508,7 @@ WaveSchedule
 						PrecacheSound(`ambient/energy/weld1.wav`)
 						PrecacheSound(`plats/elevator_start1.wav`)
 						PrecacheSound(`npc/env_headcrabcanister/incoming.wav`)
+						PrecacheSound(`npc/combine_gunship/gunship_moan.wav`)
 					  "
 			}
 
@@ -760,10 +791,10 @@ WaveSchedule
 
 			logic_relay
 			{
-				"targetname" "FinalBossPhase1Relay"
+				"targetname" "FinalBossPhase1MusicRelay"
 				"OnTrigger"  "FinalBossPhase1,PlaySound,,0,-1"
 				"OnTrigger"  "FinalBossPhase1,StopSound,,247.1,-1"
-				"OnTrigger"  "FinalBossPhase1Relay,Trigger,,247.115,-1"
+				"OnTrigger"  "FinalBossPhase1MusicRelay,Trigger,,247.115,-1"
 				"spawnflags" "2"
 			}
 			ambient_generic
@@ -2193,6 +2224,7 @@ WaveSchedule
 			//// KING TANK CORE LOGIC ////
 
 			// Rocket Attack Pool //
+
 			logic_relay
 			{
 				"targetname" "KingTankRocketAttackInit"
@@ -2201,6 +2233,8 @@ WaveSchedule
 
 				"spawnflags" "2"
 			}
+
+			// Phase 1
 			logic_relay
 			{
 				"targetname" "KingTankPhase1RocketAttackPoolRelay"
@@ -2213,13 +2247,35 @@ WaveSchedule
 			{
 				"targetname" "KingTankPhase1RocketAttackPool"
 
-				"OnCase01" "KingTankRapidMainWeaponRelay,Trigger,,0,-1"
-				"OnCase02" "KingTankRapidMainWeaponRelay,Trigger,,5,-1"
-				"OnCase03" "KingTankBurstMainWeaponRelay,Trigger,,0,-1"
-				"OnCase04" "KingTankBurstMainWeaponRelay,Trigger,,5,-1"
+				"OnCase01" "KingTankRapidMainWeaponRelay,Trigger,,4,-1"
+				"OnCase02" "KingTankRapidMainWeaponRelay,Trigger,,8,-1"
+				"OnCase03" "KingTankBurstMainWeaponRelay,Trigger,,4,-1"
+				"OnCase04" "KingTankBurstMainWeaponRelay,Trigger,,8,-1"
 			}
 
-			// Dragon Fury Attack Pool
+			// Phase 2
+			logic_relay
+			{
+				"targetname" "KingTankPhase2RocketAttackPoolRelay"
+
+				"OnTrigger" "KingTankPhase2RocketAttackPool,PickRandomShuffle,,0,-1"
+
+				"spawnflags" "2"
+				"startdisabled" "1"
+			}
+			logic_case
+			{
+				"targetname" "KingTankPhase2RocketAttackPool"
+
+				"OnCase01" "KingTankRapidMainWeaponRelay,Trigger,,2,-1"
+				"OnCase02" "KingTankRapidMainWeaponRelay,Trigger,,6,-1"
+				"OnCase03" "KingTankNukerMainWeaponRelay,Trigger,,2,-1"
+				"OnCase04" "KingTankNukerMainWeaponRelay,Trigger,,6,-1"
+				"OnCase05" "KingTankRedetonatorMainWeaponRelay,Trigger,,2,-1"
+				"OnCase06" "KingTankRedetonatorMainWeaponRelay,Trigger,,6,-1"
+			}
+
+			// Dragon Fury Attack Pool //
 			logic_relay
 			{
 				"targetname" "KingTankDragonFuryAttackInit"
@@ -2228,17 +2284,20 @@ WaveSchedule
 
 				"spawnflags" "2"
 			}
+
+			// Phase 1
 			logic_relay
 			{
-				"targetname" "KingTankPhase1DragonFuryAttackPoolRelay"
+				"targetname" "KingTankPhase2DragonFuryAttackPoolRelay"
 
-				"OnTrigger" "KingTankPhase1DragonFuryAttackPool,PickRandomShuffle,,0,-1"
+				"OnTrigger" "KingTankPhase2DragonFuryAttackPool,PickRandomShuffle,,0,-1"
 
 				"spawnflags" "2"
+				"startdisabled" "1"
 			}
 			logic_case
 			{
-				"targetname" "KingTankPhase1DragonFuryAttackPool"
+				"targetname" "KingTankPhase2DragonFuryAttackPool"
 
 				"OnCase01" "KingTankFireballAttackRelay,Trigger,,5,-1"
 				"OnCase02" "KingTankFireballAttackRelay,Trigger,,10,-1"
@@ -2246,7 +2305,7 @@ WaveSchedule
 				"OnCase04" "KingTankFlamethrowerAttackRelay,Trigger,,10,-1"
 			}
 
-			// Railgun Attack Pool
+			// Railgun Attack Pool //
 			logic_relay
 			{
 				"targetname" "KingTankRailgunAttackInit"
@@ -2255,6 +2314,8 @@ WaveSchedule
 
 				"spawnflags" "2"
 			}
+
+			// Phase 1
 			logic_relay
 			{
 				"targetname" "KingTankPhase1RailgunAttackPoolRelay"
@@ -2267,11 +2328,28 @@ WaveSchedule
 			{
 				"targetname" "KingTankPhase1RailgunAttackPool"
 
-				"OnCase01" "KingTankOrbAttackRelay,Trigger,,10,-1"
-				"OnCase02" "KingTankOrbAttackRelay,Trigger,,15,-1"
+				"OnCase01" "KingTankBisonFanAttackRelay,Trigger,,15,-1"
 			}
 
-			// Cannon Attack Pool
+			// Phase 2
+			logic_relay
+			{
+				"targetname" "KingTankPhase2RailgunAttackPoolRelay"
+
+				"OnTrigger" "KingTankPhase2RailgunAttackPool,PickRandomShuffle,,0,-1"
+
+				"spawnflags" "2"
+				"startdisabled" "1"
+			}
+			logic_case
+			{
+				"targetname" "KingTankPhase2RailgunAttackPool"
+
+				"OnCase01" "KingTankArtilleryAttackRelay,Trigger,,15,-1"
+				"OnCase02" "KingTankArtilleryAttackRelay,Trigger,,20,-1"
+			}
+
+			// Cannon Attack Pool //
 			logic_relay
 			{
 				"targetname" "KingTankCannonAttackInit"
@@ -2280,6 +2358,8 @@ WaveSchedule
 
 				"spawnflags" "2"
 			}
+
+			// Phase 1
 			logic_relay
 			{
 				"targetname" "KingTankPhase1CannonAttackPoolRelay"
@@ -2292,10 +2372,8 @@ WaveSchedule
 			{
 				"targetname" "KingTankPhase1CannonAttackPool"
 
-				"OnCase01" "KingTankAirburstRocketAttackRelay,Trigger,,15,-1"
-				"OnCase02" "KingTankAirburstRocketAttackRelay,Trigger,,20,-1"
-				"OnCase03" "KingTankFlareAttackRelay,Trigger,,15,-1"
-				"OnCase04" "KingTankFlareAttackRelay,Trigger,,20,-1"
+				"OnCase03" "KingTankFlareAttackRelay,Trigger,,20,-1"
+				"OnCase04" "KingTankFlareAttackRelay,Trigger,,25,-1"
 			}
 
 			env_entity_maker
@@ -2303,6 +2381,164 @@ WaveSchedule
 				"targetname" "CombatTankTargetSpawner"
 				"entitytemplate" "CombatTankFinalBossTargetPT"
 				"$autoparent" "1"
+			}
+
+			//// PHASE TRANSITION LOGIC ////
+
+			// Phase 1
+			logic_relay
+			{
+				"targetname" "KingTankPhase1Relay"
+
+				"OnTrigger" "KingTankBurstMainWeaponRelay,Trigger,,0,-1"
+				"OnTrigger" "KingTankRailgunAttackInit,Trigger,,0,-1"
+				"OnTrigger" "KingTankCannonAttackInit,Trigger,,0,-1"
+
+				"OnTrigger" "FinalBossPhase1MusicRelay,Trigger,,0,-1"
+			}
+
+			// Phase 2
+			logic_relay
+			{
+				"targetname" "KingTankPhase2Relay"
+
+				// Disabling Attacks and Support
+
+				"OnTrigger" "pop_interface,$KillWaveSpawn,Wave7_Phase1_BombCarriers,0,-1"
+				"OnTrigger" "pop_interface,$FinishWaveSpawn,Wave7_Phase1_BombCarriers,0,-1"
+
+				"OnTrigger" "pop_interface,$KillWaveSpawn,Wave7_BombardierDevice,0,-1"
+				"OnTrigger" "pop_interface,$KillWaveSpawn,Wave7_IncineratorDevice,0.25,-1"
+				"OnTrigger" "pop_interface,$KillWaveSpawn,Wave7_ObliteratorDevice,0.5,-1"
+				"OnTrigger" "pop_interface,$KillWaveSpawn,Wave7_ExterminatorDevice,0.75,-1"
+				"OnTrigger" "pop_interface,$KillWaveSpawn,Wave7_WastelanderDevice,1,-1"
+
+				// Actual Phase Transition
+
+				"OnTrigger" "KingTankPhase1RocketAttackPoolRelay,Disable,,0,-1"
+				"OnTrigger" "KingTankPhase1RailgunAttackPoolRelay,Disable,,0,-1"
+
+				"OnTrigger" "KingTankPhase2RocketAttackPoolRelay,Enable,,0,-1"
+				"OnTrigger" "KingTankPhase2DragonFuryAttackPoolRelay,Enable,,0,-1"
+				"OnTrigger" "KingTankPhase2RailgunAttackPoolRelay,Enable,,0,-1"
+
+				"OnTrigger" "BigNetRunScriptCodeTankExt.SetValueOverrides({COMBATTANK_MAX_RANGE = 1})0-1"
+				"OnTrigger" "BenedictGrandTank,SetSpeed,0,0,-1"
+
+				"OnTrigger" "KingTankExplosionCase,PickRandomShuffle,,0,-1"
+				"OnTrigger" "tf_gamerules,PlayVO,ambient/explosions/explode_4.wav,0,-1"
+				"OnTrigger" "PlayerRunScriptCodeScreenShake(self.GetOrigin(), 8, 8, 1, 50000, 0, true)0-1"
+
+				"OnTrigger" "KingTankElectricExplosionCase,PickRandomShuffle,,0.75,-1"
+				"OnTrigger" "tf_gamerules,PlayVO,ambient/levels/labs/electric_explosion4.wav,0.75,-1"
+				"OnTrigger" "PlayerRunScriptCodeScreenShake(self.GetOrigin(), 8, 8, 1, 50000, 0, true)0.75-1"
+
+				"OnTrigger" "KingTankExplosionCase,PickRandomShuffle,,1.5,-1"
+				"OnTrigger" "tf_gamerules,PlayVO,weapons/explode3.wav,1.5,-1"
+				"OnTrigger" "PlayerRunScriptCodeScreenShake(self.GetOrigin(), 8, 8, 1, 50000, 0, true)1.5-1"
+
+				"OnTrigger" "KingTankExplosionCase,PickRandomShuffle,,1.75,-1"
+				"OnTrigger" "tf_gamerules,PlayVO,weapons/explode1.wav,1.75,-1"
+				"OnTrigger" "PlayerRunScriptCodeScreenShake(self.GetOrigin(), 8, 8, 1, 50000, 0, true)1.75-1"
+
+				"OnTrigger" "KingTankExplosionCase,PickRandomShuffle,,2,-1"
+				"OnTrigger" "tf_gamerules,PlayVO,ambient/explosions/explode_3.wav,2,-1"
+				"OnTrigger" "PlayerRunScriptCodeScreenShake(self.GetOrigin(), 8, 8, 1, 50000, 0, true)2-1"
+
+				"OnTrigger" "BigNetRunScriptCodeEmitSoundEx({sound_name = `npc/combine_gunship/gunship_moan.wav`, channel = 6, pitch = 90, special_dsp = 4})3-1"
+				"OnTrigger" "BigNetRunScriptCodeEmitSoundEx({sound_name = `npc/combine_gunship/gunship_moan.wav`, channel = 6, pitch = 90, special_dsp = 4})3-1"
+				"OnTrigger" "BigNetRunScriptCodeEmitSoundEx({sound_name = `npc/combine_gunship/gunship_moan.wav`, channel = 6, pitch = 90, special_dsp = 4})3-1"
+				"OnTrigger" "PlayerRunScriptCodeScreenShake(self.GetOrigin(), 8, 12, 3, 50000, 0, true)3-1"
+
+				"OnTrigger" "BenedictGrandTank,SetSpeed,16,3,-1"
+				"OnTrigger" "BenedictGrandTank,SetSpeed,33,3.5,-1"
+				"OnTrigger" "BenedictGrandTank,SetSpeed,50,4,-1"
+
+				"OnTrigger" "BigNetRunScriptCodeTankExt.SetValueOverrides({COMBATTANK_MAX_RANGE = 1800})5-1"
+				"OnTrigger" "KingTankRapidMainWeaponRelay,Trigger,,5,-1"
+				"OnTrigger" "KingTankDragonFuryAttackInit,Trigger,,5,-1"
+				"OnTrigger" "KingTankRailgunAttackInit,Trigger,,5,-1"
+
+				"OnTrigger" "pop_interface,$ResumeWaveSpawn,Wave7_Phase2_BombCarriers,5,-1"
+
+				"OnTrigger" "TankSpinAttackRelay,Trigger,,25,-1"
+			}
+
+			logic_case
+			{
+				"targetname" "KingTankExplosionCase"
+
+				"OnCase01" "KingTankExplosion1,Start,,0,-1"
+				"OnCase01" "KingTankExplosion1,Stop,,3,-1"
+				"OnCase02" "KingTankExplosion2,Start,,0,-1"
+				"OnCase02" "KingTankExplosion2,Stop,,3,-1"
+				"OnCase03" "KingTankExplosion3,Start,,0,-1"
+				"OnCase03" "KingTankExplosion3,Stop,,3,-1"
+				"OnCase04" "KingTankExplosion4,Start,,0,-1"
+				"OnCase04" "KingTankExplosion4,Stop,,3,-1"
+			}
+			logic_case
+			{
+				"targetname" "KingTankElectricExplosionCase"
+
+				"OnCase01" "KingTankElectricExplosion1,Start,,0,-1"
+				"OnCase01" "KingTankElectricExplosion1,Stop,,3,-1"
+				"OnCase02" "KingTankElectricExplosion2,Start,,0,-1"
+				"OnCase02" "KingTankElectricExplosion2,Stop,,3,-1"
+				"OnCase03" "KingTankElectricExplosion3,Start,,0,-1"
+				"OnCase03" "KingTankElectricExplosion3,Stop,,3,-1"
+				"OnCase04" "KingTankElectricExplosion4,Start,,0,-1"
+				"OnCase04" "KingTankElectricExplosion4,Stop,,3,-1"
+			}
+
+			info_particle_system
+			{
+				"targetname" "KingTankExplosion1"
+				"origin" "168 -96 216"
+				"effect_name" "ExplosionCore_MidAir"
+			}
+			info_particle_system
+			{
+				"targetname" "KingTankExplosion2"
+				"origin" "48 -160 292"
+				"effect_name" "ExplosionCore_MidAir"
+			}
+			info_particle_system
+			{
+				"targetname" "KingTankExplosion3"
+				"origin" "-96 -128 196"
+				"effect_name" "fireSmokeExplosion3"
+			}
+			info_particle_system
+			{
+				"targetname" "KingTankExplosion4"
+				"origin" "168 200 196"
+				"effect_name" "fireSmokeExplosion2"
+			}
+
+			info_particle_system
+			{
+				"targetname" "KingTankElectricExplosion1"
+				"origin" "32 88 276"
+				"effect_name" "drg_cow_explosioncore_charged_blue"
+			}
+			info_particle_system
+			{
+				"targetname" "KingTankElectricExplosion2"
+				"origin" "168 120 164"
+				"effect_name" "drg_cow_explosioncore_charged_blue"
+			}
+			info_particle_system
+			{
+				"targetname" "KingTankElectricExplosion3"
+				"origin" "-160 112 148"
+				"effect_name" "drg_cow_explosioncore_charged_blue"
+			}
+			info_particle_system
+			{
+				"targetname" "KingTankElectricExplosion4"
+				"origin" "-192 0 96"
+				"effect_name" "drg_cow_explosioncore_charged_blue"
 			}
 
 			//// KING TANK INTRO ////
@@ -2322,6 +2558,9 @@ WaveSchedule
 				// Creating a Fake Parent Module
 				"OnTrigger" "!parent,$AddModule,fakeparent,0,-1"
 				"OnTrigger" "!parent,AddOutput,$rotationonly 1,0.1,-1"
+
+				// Phase Transition Setup
+				"OnTrigger" "BenedictGrandTank,AddOutput,OnHealthBelow70Percent KingTankPhase2Relay:Trigger::0:1,0,-1"
 
 				// Dragon Fury Setup
 				"OnTrigger" "KingTankDragonFuryLeft,SetParent,!activator,0,-1"
@@ -2412,9 +2651,8 @@ WaveSchedule
 
 				"OnTrigger" "BigNetRunScriptCodeTankExt.SetValueOverrides({COMBATTANK_MAX_RANGE = 1800})5-1"
 				"OnTrigger" "BenedictGrandTank,SetSpeed,50,5,1"
-				"OnTrigger" "FinalBossPhase1Relay,Trigger,,5,-1"
 
-				"OnTrigger" "KingTankBurstMainWeaponRelay,Trigger,,5,-1"
+				//"OnTrigger" "KingTankPhase1Relay,Trigger,,5,-1"
 			}
 
 			info_particle_system
@@ -3321,6 +3559,10 @@ WaveSchedule
 				"OnTrigger" "VortexDamage,Disable,,10.5,-1"
 				"OnTrigger" "BenedictGrandTank,$ClearFakeParent,,10.5,-1"
 				"OnTrigger" "BigNetRunScriptCodeTankExt.SetValueOverrides({COMBATTANK_MAX_RANGE = 1800})10.5-1"
+
+				"OnTrigger" "TankSpinAttackRelay,Trigger,,25,-1"
+
+				"spawnflags" "2"
 			}
 
 			point_push
@@ -5098,6 +5340,55 @@ WaveSchedule
 				"GlowColor" "0 255 0 255"
             }
         }
+
+		RocketGloveHeavyPT
+		{
+			OnSpawnOutput
+			{
+				Target "RocketGloveTarget"
+				Action SetParent
+				Param !activator
+			}
+			OnSpawnOutput
+			{
+				Target "RocketGloveAttack"
+				Action SetParent
+				Param !activator
+			}
+			OnSpawnOutput
+			{
+				Target "RocketGloveAttack"
+				Action $SetOwner
+				Param !activator
+			}
+
+			info_target
+			{
+				"targetname" "RocketGloveTarget"
+
+				"OnUser1" "RocketGloveAttack,FireOnce,,0,-1"
+				"OnUser2" "RocketGloveKillRelay,Trigger,,0,-1"
+			}
+
+			tf_point_weapon_mimic
+			{
+				"targetname" "RocketGloveAttack"
+				"origin" "0 20 100"
+
+				"$weaponname" "RocketGloveWeapon"
+
+				"$OnFire" "!activator,Skin,1,0,-1"
+			}
+
+			logic_relay
+			{
+				"targetname" "RocketGloveKillRelay"
+
+				"OnTrigger" "@p@RocketGloveTarget,$AddCond,56 5,0,-1"
+				"OnTrigger" "RocketGloveAttack,AddOutput,Crits 1,0,-1"
+				"OnTrigger" "RocketGloveAttack,AddOutput,Crits 0,5,-1"
+			}
+		}
 	}
 
 	//// SPAWNED POINT TEMPLATES ////
@@ -5322,7 +5613,6 @@ WaveSchedule
 				"minigun spinup time increased" 3.5
 			}
 		}
-
 		T_TFBot_Giant_Pyro_Homewrecker_Launcher
 		{
 			Name "Giant Sledgethrower Pyro"
@@ -5364,7 +5654,6 @@ WaveSchedule
 				ItemName "HomewreckerRangedWeapon"
 			}
 		}
-
 		T_TFBot_Giant_Demoman_Burst_Ricochet
 		{
 			Name "Giant Burst Ricochet Demoman"
@@ -5402,7 +5691,6 @@ WaveSchedule
 				"projectile trail particle" "raygun_projectile_blue_trail"
 			}
 		}
-
 		T_TFBot_Giant_Demoman_Stickybomb_Nuke
 		{
 			Name "Giant Nuker Stickybomb Demoman"
@@ -5443,7 +5731,6 @@ WaveSchedule
 				AttachToProjectile 1
 			}
 		}
-
 		T_TFBot_Giant_Soldier_Burst_Modded
 		{
 			Template T_TFBot_Giant_Soldier_Burst
@@ -5457,7 +5744,6 @@ WaveSchedule
 				"projectile speed decreased" 0.9
 			}
 		}
-
 		T_TFBot_Giant_Soldier_Burst_Arc
 		{
 			Name "Giant Arc Fire Soldier"
@@ -5490,7 +5776,6 @@ WaveSchedule
 				"spread angle pattern" "0 0 0|0 10 0|0 20 0|0 30 0|0 40 0|0 50 0|0 40 0|0 30 0|0 20 0|0 10 0|0 0 0|0 -10 0|0 -20 0|0 -30 0|0 -40 0|0 -50 0|0 -40 0|0 -30 0|0 -20 0|0 -10 0|0 0 0"
 			}
 		}
-
 		T_TFBot_Giant_Heavy_Oppressor
 		{
 			Name "Giant Oppressor Heavy"
@@ -5564,7 +5849,6 @@ WaveSchedule
                 Repeats 1
             }
 		}
-
 		T_TFBot_Giant_Scout_Blaster_Armored_Hyper
 		{
 			Name "Giant Public Enemy Scout"
@@ -5632,6 +5916,84 @@ WaveSchedule
 			}
 		}
 
+		T_TFBot_Giant_Heavy_RocketGlove
+		{
+			Name "Giant Rocket Glove Heavy"
+			Class Heavy
+			ClassIcon heavy_champ_giant
+			Skill Expert
+			Health 5000
+			Attributes MiniBoss
+			WeaponRestrictions MeleeOnly
+
+			UseHumanAnimations 1
+
+			SpawnTemplate "RocketGloveHeavyPT"
+
+			Item "The Killing Gloves of Boxing"
+
+			CharacterAttributes
+			{
+				"move speed penalty" 0.5
+				"damage force reduction" 0.3
+				"airblast vulnerability multiplier" 0.3
+				"override footstep sound set" 2
+			}
+
+			ItemAttributes
+			{
+				ItemName "The Killing Gloves of Boxing"
+
+				"fire rate bonus" 0.6
+
+				"fire input on attack" "@c@!activator^FireUser1"
+				"fire input on kill" "@c@!activator^FireUser2"
+			}
+
+			FireWeapon
+			{
+				Type "Primary"
+				Delay 0
+				Cooldown 0.5
+				Duration 0.5
+				IfSeeTarget 1
+				MinTargetRange 0
+				MaxTargetRange 1200
+			}
+		}
+		T_TFBot_Giant_Sniper_Huntsman_Multishot
+		{
+			Name "Giant Multishot Bowman"
+			Class Sniper
+			ClassIcon sniper_bow_arrowrain_giant
+			Skill Expert
+			Health 3000
+			Attributes MiniBoss
+			WeaponRestrictions PrimaryOnly
+
+			UseCustomModel "models/bots/sniper_boss/bot_sniper_boss.mdl"
+
+			Item "The Huntsman"
+
+			CharacterAttributes
+			{
+				"move speed penalty" 0.5
+				"damage force reduction" 0.6
+				"airblast vulnerability multiplier" 0.6
+				"override footstep sound set" 7
+			}
+
+			ItemAttributes
+			{
+				ItemName "The Huntsman"
+
+				"reload time increased" 2
+
+				"projectile spread angle penalty" 3
+				"mult projectile count" 5
+			}
+		}
+
 		// Final Boss Call-in Bots
 		T_TFBot_Giant_Soldier_Mortar
 		{
@@ -5646,7 +6008,7 @@ WaveSchedule
 			Attributes HoldFireUntilFullReload
 			WeaponRestrictions PrimaryOnly
 
-			AimAt Head
+			AimOffset "0 0 1000"
 
 			AddCond
 			{
@@ -5667,16 +6029,24 @@ WaveSchedule
 				ItemName "TF_WEAPON_ROCKETLAUNCHER"
 
 				"damage bonus" 1.5
+				"reload time increased" 1.5
+				"clip size upgrade atomic" -1
 
-				"fire rate bonus" 0.2
-				"faster reload rate" 0.4
-				"clip size upgrade atomic" 1
+				"mult projectile count" 7
+				"projectile speed decreased" 0.65
+				"projectile spread angle penalty" 25
 
-				"projectile gravity" 900
-				"spread angle pattern" "0 -6 0|0 -3 0|0 0 0|0 3 0|0 6 0"
+				"mod projectile heat seek power" 75
+				"mod projectile heat aim error" 270
+				"mod projectile heat aim time" 1.5
 
-				"fire input on attack" "!projectile^RunScriptCode^AddThinkToEnt(self,`RocketAlign`)"
+				"projectile trail particle" "eyeboss_projectile"
 			}
+
+         AddCond
+         {
+             Index 36
+         }
 		}
 		T_TFBot_Giant_Pyro_Combo
 		{
@@ -5898,7 +6268,7 @@ WaveSchedule
 				}
 				Minigun [$SIGSEGV]
 				{
-					WeaponRestrictions SecondaryOnly
+					WeaponRestrictions PrimaryOnly
 
 					CharacterAttributes
 					{
@@ -5957,6 +6327,7 @@ WaveSchedule
 			{
 				ItemName "The AWPer Hand"
 
+				"damage penalty" 0.75
 				"faster reload rate" 0.04
 				"sniper fires tracer hidden" 1
 			}
@@ -6039,7 +6410,6 @@ WaveSchedule
 			Health 650
 			Scale 1.4
 		}
-
 		T_TFBot_Heavy_Forceweight_Champ
 		{
 			Name "Forceweight Champ"
@@ -6094,73 +6464,34 @@ WaveSchedule
 			}
 		}
 
-		//// COMMONS ////
+		T_TFBot_Scout_Shortstop_Armored
+		{
+			Name "Armored Shortstop Scout"
+			Class Scout
+			ClassIcon scout_shortstop_armored
+			Skill Normal
+			Health 750
+			Scale 1.4
+			WeaponRestrictions PrimaryOnly
 
-		T_TFBot_Heavy_Shotgun_Statless
-        {
-            Name "Shotgun Heavy"
-            Class Heavy
-            ClassIcon heavy_shotgun
-            WeaponRestrictions SecondaryOnly
-        }
-		T_TFBot_Engineer_Shotgun
-        {
-            Name "I Forgor my Shotgun"
-            Class Engineer
-            ClassIcon heavy_shotgun
-            WeaponRestrictions SecondaryOnly
-			Action FetchFlag
+			MaxVisionRange 1200
+
+			NoBombUpgrades 1
+
+			Item "The Shortstop"
+
+			Item "Scout Bomb Carrier Hat" [$SIGSEGV]
+			Item "Courtly Cuirass"
+			Item "Das Metalmeatencasen"
+			Item "Transparent Trousers"
+			Item "Forest Footwear"
 
 			CharacterAttributes
 			{
-				"voice pitch scale" 0
-			}
-        }
-
-		T_TFBot_Engineer_Wrench_Repairman
-		{
-			Name "Repairman Engineer"
-			Class Engineer
-			ClassIcon engineer_jag_lite
-			Skill Expert
-			Health 275
-			Attributes AlwaysFireWeapon
-			WeaponRestrictions MeleeOnly
-			Action Mobber
-
-			Item "The Jag"
-
-			Item "The Data Mining Light"
-
-			InterruptAction // Guides them to Repair the Drill Tank
-			{
-				Target "CombatTankBossTarget"
-				AimTarget "CombatTankBossTarget"
-				Delay 0.1
-				Repeats 1
-				Duration 999
-				KillAimTarget 1
-				Distance 50
+				"move speed penalty" 0.8
+				"head scale" 0.7
 			}
 		}
-
-		T_TFBot_Soldier_Bazooka
-		{
-			Name "Bazooka Soldier"
-			Class Soldier
-			ClassIcon soldier_bazooka
-			Item "The Beggar's Bazooka"
-
-			ItemAttributes
-			{
-				ItemName "The Beggar's Bazooka"
-				"can overload" 0
-				"auto fires full clip" 1
-				"reload time increased hidden" 1
-				"faster reload rate" 0.6
-			}
-		}
-
 		T_TFBot_Scout_Supercharged_Carrier
 		{
 			Name "Bomb Carrier"
@@ -6188,6 +6519,124 @@ WaveSchedule
 				"damage bonus" 2
 				"fire rate bonus" 0.6
 				"faster reload rate" 0.001
+			}
+		}
+
+		//// COMMONS ////
+
+		T_TFBot_Heavy_Shotgun_Statless
+        {
+            Name "Shotgun Heavy"
+            Class Heavy
+            ClassIcon heavy_shotgun
+            WeaponRestrictions SecondaryOnly
+        }
+		T_TFBot_Engineer_Shotgun
+        {
+            Name "I Forgor my Shotgun"
+            Class Engineer
+            ClassIcon heavy_shotgun
+            WeaponRestrictions SecondaryOnly
+			Action FetchFlag
+
+			CharacterAttributes
+			{
+				"voice pitch scale" 0
+			}
+        }
+		T_TFBot_Engineer_Wrench_Repairman
+		{
+			Name "Repairman Engineer"
+			Class Engineer
+			ClassIcon engineer_jag_lite
+			Skill Expert
+			Health 275
+			Attributes AlwaysFireWeapon
+			WeaponRestrictions MeleeOnly
+			Action Mobber
+
+			Item "The Jag"
+
+			Item "The Data Mining Light"
+
+			InterruptAction // Guides them to Repair the Drill Tank
+			{
+				Target "CombatTankBossTarget"
+				AimTarget "CombatTankBossTarget"
+				Delay 0.1
+				Repeats 1
+				Duration 999
+				KillAimTarget 1
+				Distance 50
+			}
+		}
+		T_TFBot_Soldier_Bazooka
+		{
+			Name "Bazooka Soldier"
+			Class Soldier
+			ClassIcon soldier_bazooka
+			Item "The Beggar's Bazooka"
+
+			ItemAttributes
+			{
+				ItemName "The Beggar's Bazooka"
+				"can overload" 0
+				"auto fires full clip" 1
+				"reload time increased hidden" 1
+				"faster reload rate" 0.6
+			}
+		}
+		T_TFBot_Demoman_Stickybomb_Supercharged
+		{
+            Name "Supercharged Sticky Demoman"
+            Class Demoman
+            ClassIcon demo_sticky_hyper_kai
+            Skill Expert
+			Attributes AlwaysCrit
+            Attributes HoldFireUntilFullReload
+            WeaponRestrictions SecondaryOnly
+
+            Item "The Shrapnel Shell"
+
+            ItemAttributes
+            {
+                ItemName "TF_WEAPON_GRENADELAUNCHER"
+
+                "is_passive_weapon" 1
+                "override projectile type" 27.0
+            }
+
+            ItemAttributes
+            {
+                ItemName "TF_WEAPON_PIPEBOMBLAUNCHER"
+
+				"damage bonus" 1.5
+				"fire rate bonus" 0.75
+                "faster reload rate" 0.001
+                "stickybomb charge rate" 0.01
+                "projectile range decreased" 0.35
+                "max pipebombs decreased" -7
+            }
+		}
+		T_TFBot_Heavy_Shotgun_Burst_Supercharged
+		{
+			Name "Supercharged Burst Shotgun Heavy"
+			Class Heavy
+			ClassIcon heavy_shotgun_burstfire_hyper_lite
+			Skill Expert
+			Attributes HoldFireUntilFullReload
+			WeaponRestrictions SecondaryOnly
+
+			MaxVisionRange 1200
+
+			ItemAttributes
+			{
+				ItemName "TF_WEAPON_SHOTGUN_HWG"
+
+				"damage penalty" 0.66
+				"bullets per shot bonus" 3.33
+				"fire rate bonus" 0.4
+				"faster reload rate" 0.65
 			}
 		}
 	}
@@ -9865,7 +10314,7 @@ WaveSchedule
 					EntFire(`CombatTankFinalBossPathTriggerPT`, `ForceSpawn`)
 
 					EntFire(`W7SetupRelay`, `Trigger`)
-					EntFire(`FinalBossPreludeRelay`, `Trigger`)
+					//EntFire(`FinalBossPreludeRelay`, `Trigger`)
 
 					EntFire(`bombpath_clearall_relay`, `Trigger`, null, 6)
 					EntFire(`bombpath_arrows_clear_relay`, `Trigger`, null, 6)
@@ -9918,27 +10367,6 @@ WaveSchedule
 				IsCrit 1
 				StartingPathTrackNode "tank_path_king_1"
 				SpawnTemplate "CombatTankFinalBossPT"
-			}
-		}
-
-		WaveSpawn // Support Armored Supercharged Scouts
-		{
-			Name "BombCarrier_Scouts"
-			WaitForAllSpawned "FinalBoss"
-			Where spawnbot
-			Support 1
-			TotalCount 40
-			MaxActive 4
-			SpawnCount 2
-			WaitBeforeStarting 9999 //15
-			WaitBetweenSpawns 8
-			TotalCurrency 100
-
-			FirstSpawnWarningSound "items/bomb_warning.wav"
-
-			TFBot
-			{
-				Template T_TFBot_Scout_Supercharged_Carrier
 			}
 		}
 
@@ -10053,7 +10481,7 @@ WaveSchedule
 				{
 					Target "!self"
 					Action $SetLocalOrigin
-					Param "-30 -1500 34"
+					Param "1347 -1471 192"
 					Delay 0
 					Repeats 1
 				}
@@ -10086,6 +10514,49 @@ WaveSchedule
 					Delay 0
 					Repeats 1
 				}
+			}
+		}
+
+		// Phase 1
+		WaveSpawn // Support Armored Shortstop Scouts (Bomb Carrier)
+		{
+			Name "Wave7_Phase1_BombCarriers"
+			WaitForAllSpawned "FinalBoss"
+			Where spawnbot_left
+			Where spawnbot_right
+			Support 1
+			TotalCount 40
+			MaxActive 4
+			SpawnCount 2
+			WaitBeforeStarting 10
+			WaitBetweenSpawns 7
+			TotalCurrency 100
+
+			FirstSpawnWarningSound "items/bomb_warning.wav"
+
+			TFBot
+			{
+				Template T_TFBot_Scout_Shortstop_Armored
+			}
+		}
+
+		// Phase 2
+		// GRapid Fury Pyro
+		// Crit Multishot Bowman
+		// Rocket Glove Heavy (Look into if its possible to make the weapon mimic critted as well?)
+		// Hyper Sticky Demos
+		// Hyper Burst Fire Shotgun Heavy
+	}
+	Wave
+	{
+		WaveSpawn
+		{
+			Where spawnbot
+			TotalCount 1
+
+			TFBot
+			{
+				Template T_TFBot_Giant_Heavy_RocketGlove
 			}
 		}
 	}
