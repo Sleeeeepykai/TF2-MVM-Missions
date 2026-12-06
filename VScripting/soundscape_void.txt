@@ -57,3 +57,75 @@
 		}
 	}
 }
+
+
+function tallyMissionsByMap() {
+  // ID of the spreadsheet containing the source data
+  const SOURCE_SPREADSHEET_ID = "PASTE_SOURCE_SPREADSHEET_ID_HERE";
+
+  const SOURCE_SHEET_NAME = "Travel Guide Main Content";
+  const OUTPUT_SHEET_NAME = "Mission Tally";
+
+  const sourceSpreadsheet =
+    SpreadsheetApp.openById(SOURCE_SPREADSHEET_ID);
+
+  const sourceSheet =
+    sourceSpreadsheet.getSheetByName(SOURCE_SHEET_NAME);
+
+  if (!sourceSheet) {
+    throw new Error("Source sheet not found!");
+  }
+
+  const data = sourceSheet.getDataRange().getValues();
+
+  const results = [["Map Name", "Number of Missions"]];
+
+  let currentMap = null;
+  let missionCount = 0;
+
+  // Start at row 5 (index 4), below the headers
+  for (let i = 4; i < data.length; i++) {
+
+    // Column A: a new map entry
+    if (data[i][0] !== "") {
+
+      // Save the previous map's tally
+      if (currentMap !== null) {
+        results.push([currentMap, missionCount]);
+      }
+
+      currentMap = data[i][0];
+      missionCount = 0;
+    }
+
+    // Column K: mission name
+    if (currentMap !== null && data[i][10] !== "") {
+      missionCount++;
+    }
+  }
+
+  // Save the final map
+  if (currentMap !== null) {
+    results.push([currentMap, missionCount]);
+  }
+
+  // Write results into the destination spreadsheet
+  const destination =
+    SpreadsheetApp.getActiveSpreadsheet();
+
+  let outputSheet =
+    destination.getSheetByName(OUTPUT_SHEET_NAME);
+
+  if (!outputSheet) {
+    outputSheet =
+      destination.insertSheet(OUTPUT_SHEET_NAME);
+  }
+
+  outputSheet.clearContents();
+
+  outputSheet
+    .getRange(1, 1, results.length, 2)
+    .setValues(results);
+
+  outputSheet.autoResizeColumns(1, 2);
+}
