@@ -1,3 +1,34 @@
+::CONST <- getconsttable()
+::ROOT <- getroottable()
+
+// Classes Folding
+foreach( _class in [ "NetProps", "Entities", "EntityOutputs", "NavMesh", "Convars" ] )
+{
+	foreach( k, v in ROOT[_class].getclass() )
+	{
+		if ( !( k in ROOT ) && k != "IsValid" )
+		{
+			ROOT[k] <- ROOT[_class][k].bindenv( ROOT[_class] )
+		}
+	}
+}
+
+// Constants Folding
+if (!("ConstantNamingConvention" in ROOT)) // make sure folding is only done once
+{
+	foreach (enum_table in Constants)
+	{
+		foreach (name, value in enum_table)
+		{
+			if (value == null)
+				value = 0
+
+			CONST[name] <- value
+			ROOT[name] <- value
+		}
+	}
+}
+
 ::CircadianScript <-
 {
 	//// CLEANUP FUNCTIONS ////
@@ -549,32 +580,6 @@
 
 				break;
 			}
-		}
-	}
-}
-
-// Classes Folding
-foreach( _class in [ "NetProps", "Entities", "EntityOutputs", "NavMesh", "Convars" ] )
-{
-	foreach( k, v in ROOT[_class].getclass() )
-	{
-		if ( !( k in CircadianScript ) && k != "IsValid" )
-		{
-			CircadianScript[k] <- ROOT[_class][k].bindenv( ROOT[_class] )
-		}
-	}
-}
-// Constants Folding
-if (!("ConstantNamingConvention" in ROOT)) // make sure folding is only done once
-{
-	foreach (enum_table in Constants)
-	{
-		foreach (name, value in enum_table)
-		{
-			if (value == null)
-				value = 0
-
-			CircadianScript[name] <- value
 		}
 	}
 }
